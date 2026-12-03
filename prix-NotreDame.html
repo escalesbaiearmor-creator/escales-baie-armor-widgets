@@ -69,7 +69,7 @@
 
   .prix-montant {
     font-family: 'Playfair Display', serif;
-    font-size: 1.35rem;
+    font-size: 1.25rem;
     color: #1a3c5e;
     font-weight: 700;
     line-height: 1;
@@ -106,9 +106,9 @@
   .btn-reserver {
     display: block;
     width: 100%;
-    margin-top: 8px;
+    margin-top: 6px;
     margin-bottom: 0;
-    padding: 11px 12px;
+    padding: 10px 12px;
     background: #1a3c5e;
     color: white;
     border: none;
@@ -128,8 +128,8 @@
     .carte-prix {
       flex-direction: column;
       align-items: stretch;
-      gap: 8px;
-      padding: 10px 12px;
+      gap: 6px;
+      padding: 9px 11px;
     }
     .prix-bloc {
       text-align: left;
@@ -186,7 +186,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const prixRef = appt.prixBaseAujourdhui || appt.prixNuit;
     const aPromo = prixAffiche < prixRef;
     const badgePromo = appt.promoActive && appt.promoPct > 0
-      ? `<div class="badge-promo">⚡ -${appt.promoPct}% dernière minute</div>`
+      ? `<div class="badge-promo">⚡ -${appt.promoPct}%</div>`
       : "";
 
     document.getElementById("zone").innerHTML = `
