@@ -302,6 +302,97 @@
     padding: 8px 12px; margin-bottom: 10px; border-radius: 8px;
     background: #eef4fa; color: var(--bleu); font-size: .86rem; font-weight: 500;
   }
+
+  /* ── Carrousel photos & Lightbox ── */
+  .galerie-wrap {
+    display: none;
+    background: var(--blanc);
+    border-radius: var(--radius);
+    box-shadow: var(--ombre);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .galerie-wrap.visible { display: block; }
+  .galerie-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    max-height: 360px;
+    background: #e8e4dd;
+    overflow: hidden;
+    cursor: zoom-in;
+    user-select: none;
+    touch-action: pan-y;
+  }
+  .galerie-stage img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: opacity .2s ease;
+  }
+  .galerie-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 38px; height: 38px; border-radius: 50%;
+    border: none; background: rgba(26,60,94,.72); color: #fff;
+    font-size: 1.3rem; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .15s; z-index: 2;
+  }
+  .galerie-nav:hover { background: var(--bleu); }
+  .galerie-nav.prev { left: 10px; }
+  .galerie-nav.next { right: 10px; }
+  .galerie-compteur {
+    position: absolute; bottom: 10px; right: 10px;
+    background: rgba(26,60,94,.78); color: #fff;
+    font-size: .75rem; font-weight: 600;
+    padding: 4px 9px; border-radius: 999px; pointer-events: none;
+  }
+  .galerie-zoom-hint {
+    position: absolute; bottom: 10px; left: 10px;
+    background: rgba(26,60,94,.72); color: #fff;
+    font-size: .72rem; padding: 4px 8px; border-radius: 999px;
+    pointer-events: none;
+  }
+  .galerie-thumbs {
+    display: flex; gap: 6px; padding: 8px 10px;
+    overflow-x: auto; background: var(--blanc);
+    -webkit-overflow-scrolling: touch;
+  }
+  .galerie-thumb {
+    width: 66px; height: 46px; flex-shrink: 0;
+    border-radius: 6px; overflow: hidden;
+    border: 2px solid transparent; cursor: pointer; opacity: .68;
+    transition: all .15s; padding: 0; background: #e8e4dd;
+  }
+  .galerie-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .galerie-thumb.active { border-color: var(--or); opacity: 1; }
+  @media (max-width: 640px) {
+    .galerie-stage { max-height: 220px; }
+    .galerie-thumb { width: 56px; height: 40px; }
+    .galerie-zoom-hint { display: none; }
+  }
+
+  .lightbox {
+    position: fixed; inset: 0; z-index: 9999;
+    background: rgba(15, 23, 35, .92);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; touch-action: pan-y;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 94vw; max-height: 84vh; border-radius: 10px;
+    object-fit: contain; box-shadow: 0 10px 40px rgba(0,0,0,.5);
+  }
+  .lightbox-close {
+    position: fixed; top: 14px; right: 16px;
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.3); background: rgba(26,60,94,.85);
+    color: #fff; font-size: 1.2rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .lightbox-counter {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    color: #fff; font-size: .85rem; font-weight: 500;
+    background: rgba(26,60,94,.8); padding: 5px 12px; border-radius: 999px;
+  }
 </style>
 </head>
 <body>
@@ -310,7 +401,28 @@
 <p class="sous-titre">Paiement sécurisé · Confirmation instantanée</p>
 
 <!-- NOM APPARTEMENT (affiché si mode single) -->
-<div id="nomApptBanner" style="display:none;text-align:center;font-family:'Playfair Display',serif;font-size:1rem;color:#1a3c5e;margin-bottom:16px;"></div>
+<div id="nomApptBanner" style="display:none;text-align:center;font-family:'Playfair Display',serif;font-size:1rem;color:#1a3c5e;margin-bottom:14px;"></div>
+
+<!-- CARROUSEL PHOTOS GOOGLE DRIVE (masqué automatiquement si 0 photo) -->
+<div class="galerie-wrap" id="galerieWrap">
+  <div class="galerie-stage" id="galerieStage" onclick="ouvrirLightbox()">
+    <img id="galerieImg" src="" alt="Photo du logement">
+    <button type="button" class="galerie-nav prev" id="galPrev" onclick="event.stopPropagation();changerPhoto(-1)" aria-label="Photo précédente">&#8249;</button>
+    <button type="button" class="galerie-nav next" id="galNext" onclick="event.stopPropagation();changerPhoto(1)" aria-label="Photo suivante">&#8250;</button>
+    <span class="galerie-zoom-hint">🔍 Cliquer pour agrandir</span>
+    <span class="galerie-compteur" id="galerieCompteur">1 / 1</span>
+  </div>
+  <div class="galerie-thumbs" id="galerieThumbs"></div>
+</div>
+
+<!-- LIGHTBOX PLEIN ÉCRAN -->
+<div class="lightbox" id="lightbox" onclick="fermerLightbox()">
+  <button type="button" class="lightbox-close" onclick="fermerLightbox()" aria-label="Fermer">✕</button>
+  <button type="button" class="galerie-nav prev" id="lbPrev" onclick="event.stopPropagation();changerPhoto(-1)" aria-label="Photo précédente">&#8249;</button>
+  <img id="lightboxImg" src="" alt="Photo agrandie" onclick="event.stopPropagation()">
+  <button type="button" class="galerie-nav next" id="lbNext" onclick="event.stopPropagation();changerPhoto(1)" aria-label="Photo suivante">&#8250;</button>
+  <div class="lightbox-counter" id="lightboxCounter">1 / 1</div>
+</div>
 
 <!-- ÉTAPE 1 : Choix (affiché seulement si mode multi) -->
 <div class="carte etape active" id="etape1" style="display:none">
@@ -574,6 +686,7 @@ async function initialiserWidget() {
       apptSelectionne = appt;
       document.getElementById("nomApptBanner").style.display = "block";
       document.getElementById("nomApptBanner").textContent = appt.nom;
+      rendreGalerie(appt.photos || []);
       afficherEtape("etape2");
       const okDispo = await chargerDisponibilites(appt.id);
       if (okDispo) rendreDoubleCalendrier();
@@ -671,6 +784,7 @@ async function onApptChange() {
   const id = document.getElementById("selectAppt").value;
   if (!id) return;
   apptSelectionne = appartements.find(a => a.id === id);
+  rendreGalerie(apptSelectionne ? (apptSelectionne.photos || []) : []);
   dateArrivee = null; dateDepart = null;
   document.getElementById("btnResetDates").style.display = "none";
   setCalInstruction("Sélectionnez votre date d'arrivée", false);
@@ -1235,6 +1349,131 @@ function rendrePayPal() {
       : `Votre paiement est bien confirmé (ne payez pas une seconde fois). Si vous ne recevez pas l'e-mail sous 5 min, contactez-nous avec la référence ${paymentIntentOk.id}.`;
   });
 }
+
+// ============================================================
+//  CARROUSEL PHOTOS TACTILE & LIGHTBOX
+// ============================================================
+let galeriePhotos = [];
+let galerieIndex = 0;
+
+function normaliserPhotos(liste) {
+  return (Array.isArray(liste) ? liste : [])
+    .map(p => {
+      if (typeof p === "string" && p.startsWith("http")) return { url: p, thumbUrl: p, fallbackUrl: p, nom: "" };
+      if (typeof p === "string" && p.trim()) {
+        const id = p.trim();
+        return {
+          url: `https://lh3.googleusercontent.com/d/${id}=w1200`,
+          thumbUrl: `https://lh3.googleusercontent.com/d/${id}=w400`,
+          fallbackUrl: `https://drive.google.com/thumbnail?id=${id}&sz=w1200`,
+          nom: ""
+        };
+      }
+      if (p && p.url) return p;
+      return null;
+    })
+    .filter(Boolean);
+}
+
+function rendreGalerie(liste) {
+  galeriePhotos = normaliserPhotos(liste);
+  galerieIndex = 0;
+  const wrap = document.getElementById("galerieWrap");
+  if (!wrap) return;
+  if (galeriePhotos.length === 0) {
+    wrap.classList.remove("visible");
+    return;
+  }
+  wrap.classList.add("visible");
+  const multi = galeriePhotos.length > 1;
+  document.getElementById("galPrev").style.display = multi ? "flex" : "none";
+  document.getElementById("galNext").style.display = multi ? "flex" : "none";
+  document.getElementById("lbPrev").style.display  = multi ? "flex" : "none";
+  document.getElementById("lbNext").style.display  = multi ? "flex" : "none";
+
+  const thumbs = document.getElementById("galerieThumbs");
+  thumbs.style.display = multi ? "flex" : "none";
+  thumbs.innerHTML = galeriePhotos.map((p, idx) => `
+    <button type="button" class="galerie-thumb ${idx === 0 ? 'active' : ''}" onclick="allerPhoto(${idx})" aria-label="Photo ${idx + 1}">
+      <img src="${p.thumbUrl || p.url}" alt="Miniature ${idx + 1}" loading="lazy"
+           onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${p.fallbackUrl || p.url}';}">
+    </button>
+  `).join("");
+
+  majAffichagePhoto();
+}
+
+function majAffichagePhoto() {
+  if (galeriePhotos.length === 0) return;
+  const p = galeriePhotos[galerieIndex];
+  const img = document.getElementById("galerieImg");
+  img.dataset.fb = "";
+  img.onerror = () => {
+    if (!img.dataset.fb) { img.dataset.fb = "1"; img.src = p.fallbackUrl || p.url; }
+  };
+  img.src = p.url;
+
+  const lbImg = document.getElementById("lightboxImg");
+  lbImg.dataset.fb = "";
+  lbImg.onerror = () => {
+    if (!lbImg.dataset.fb) { lbImg.dataset.fb = "1"; lbImg.src = p.fallbackUrl || p.url; }
+  };
+  lbImg.src = p.url;
+
+  const label = `${galerieIndex + 1} / ${galeriePhotos.length}`;
+  document.getElementById("galerieCompteur").textContent = label;
+  document.getElementById("lightboxCounter").textContent = label;
+
+  document.querySelectorAll(".galerie-thumb").forEach((el, idx) => {
+    el.classList.toggle("active", idx === galerieIndex);
+    if (idx === galerieIndex) el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  });
+}
+
+function changerPhoto(delta) {
+  if (galeriePhotos.length <= 1) return;
+  galerieIndex = (galerieIndex + delta + galeriePhotos.length) % galeriePhotos.length;
+  majAffichagePhoto();
+}
+
+function allerPhoto(idx) {
+  if (idx < 0 || idx >= galeriePhotos.length) return;
+  galerieIndex = idx;
+  majAffichagePhoto();
+}
+
+function ouvrirLightbox() {
+  if (galeriePhotos.length === 0) return;
+  document.getElementById("lightbox").classList.add("open");
+}
+
+function fermerLightbox() {
+  document.getElementById("lightbox").classList.remove("open");
+}
+
+// Swipe tactile mobile + clavier Escape / flèches
+(function initSwipeEtClavier() {
+  let startX = 0;
+  ["galerieStage", "lightbox"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("touchstart", e => {
+      if (e.touches && e.touches.length === 1) startX = e.touches[0].clientX;
+    }, { passive: true });
+    el.addEventListener("touchend", e => {
+      if (!e.changedTouches || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 40) changerPhoto(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  });
+  document.addEventListener("keydown", e => {
+    const lb = document.getElementById("lightbox");
+    if (!lb || !lb.classList.contains("open")) return;
+    if (e.key === "Escape") fermerLightbox();
+    else if (e.key === "ArrowLeft") changerPhoto(-1);
+    else if (e.key === "ArrowRight") changerPhoto(1);
+  });
+})();
 
 // ============================================================
 //  UTILITAIRES

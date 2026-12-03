@@ -329,6 +329,40 @@
   }
   .ical-copy-row { display: flex; gap: 8px; align-items: center; }
   .ical-copy-row input { flex: 1; font-size: 13px; background: #f8f6f2; }
+  .photos-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px;
+  }
+  .photos-status { font-size: .8rem; color: var(--gris-txt); margin-bottom: 10px; }
+  .photos-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+    gap: 10px; margin-bottom: 14px;
+  }
+  .photo-card {
+    background: var(--fond); border: 1.5px solid var(--gris); border-radius: 10px;
+    overflow: hidden; display: flex; flex-direction: column; position: relative;
+  }
+  .photo-card.principale { border-color: var(--or); box-shadow: 0 0 0 2px rgba(201,168,76,.22); }
+  .photo-card img {
+    width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; background: #e8e4dd;
+  }
+  .photo-badge-main {
+    position: absolute; top: 6px; left: 6px;
+    background: var(--or); color: #fff; font-size: .68rem; font-weight: 700;
+    padding: 2px 7px; border-radius: 999px;
+  }
+  .photo-actions {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px; gap: 4px; background: var(--blanc);
+  }
+  .photo-btn {
+    flex: 1; border: 1px solid var(--gris); background: var(--fond); color: var(--bleu);
+    border-radius: 6px; padding: 5px 4px; font-size: .78rem; cursor: pointer;
+    text-align: center; line-height: 1;
+  }
+  .photo-btn:hover { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+  .photo-btn.del { color: var(--rouge); background: #fdecea; border-color: #f3c6c2; }
+  .photo-btn.del:hover { background: var(--rouge); color: #fff; }
+  .photo-btn:disabled { opacity: .35; cursor: not-allowed; }
   .saison-ligne {
     display: grid; grid-template-columns: 1fr 1fr 1fr 1fr auto;
     gap: 8px; align-items: end; margin-bottom: 10px;
@@ -543,6 +577,7 @@ let reservations = [];
 let blocages = [];
 let icalEventsByAppt = {};
 let ongletConfigActif = 0;
+let photosCache = {};
 
 let planningStart = new Date();
 planningStart.setHours(0, 0, 0, 0);
@@ -643,6 +678,10 @@ function changerVue(nom) {
     document.getElementById("vue-" + v).classList.toggle("active", v === nom);
     document.getElementById("nav-" + v).classList.toggle("active", v === nom);
   });
+  if (nom === "config" && appartements[ongletConfigActif]) {
+    const id = appartements[ongletConfigActif].id;
+    if (!photosCache[id]) chargerPhotosDrive(ongletConfigActif, false);
+  }
 }
 
 function toutRendre() {
@@ -1240,6 +1279,17 @@ function construireInterfaceConfig() {
         </div>
       </div>
 
+      <p class="section-label">📸 Photos du logement <span class="optionnel">(Google Drive · Mon Drive &gt; Photos Site &gt; ${echapper(a.id)})</span></p>
+      <div class="photos-toolbar">
+        <button type="button" class="btn-sm" onclick="chargerPhotosDrive(${i}, true)">🔄 Synchroniser Drive</button>
+        <label class="btn-save" style="padding:7px 13px;font-size:.82rem;cursor:pointer;">
+          ➕ Ajouter des photos
+          <input type="file" accept="image/*" multiple style="display:none" onchange="uploaderPhotosDrive(${i}, this)">
+        </label>
+      </div>
+      <div class="photos-status" id="photosStatus-${i}">Cliquez sur « Synchroniser Drive » ou ouvrez cet onglet pour charger les photos.</div>
+      <div class="photos-grid" id="photosGrid-${i}"></div>
+
       <p class="section-label">📝 Description</p>
       <div class="form-groupe">
         <label>Accroche</label>
@@ -1287,6 +1337,189 @@ function changerOngletConfig(i) {
   ongletConfigActif = i;
   document.querySelectorAll(".tab").forEach((t, j) => t.classList.toggle("active", j === i));
   document.querySelectorAll(".panel").forEach((p, j) => p.classList.toggle("active", j === i));
+  if (appartements[i] && !photosCache[appartements[i].id]) {
+    chargerPhotosDrive(i, false);
+  }
+}
+
+// ============================================================
+//  GESTION PHOTOS GOOGLE DRIVE (SYNC, UPLOAD COMPRESSÉ, ORDRE)
+// ============================================================
+function rendreGrillePhotos(i) {
+  const appt = appartements[i];
+  const grid = document.getElementById(`photosGrid-${i}`);
+  const status = document.getElementById(`photosStatus-${i}`);
+  if (!appt || !grid) return;
+  const liste = photosCache[appt.id] || [];
+  if (liste.length === 0) {
+    status.textContent = "Aucune photo trouvée dans le dossier Drive de ce logement.";
+    grid.innerHTML = "";
+    return;
+  }
+  status.textContent = `${liste.length} photo(s) synchronisée(s) · La 1ʳᵉ est la photo principale.`;
+  grid.innerHTML = liste.map((p, idx) => `
+    <div class="photo-card ${idx === 0 ? 'principale' : ''}">
+      ${idx === 0 ? '<span class="photo-badge-main">⭐ Principale</span>' : ''}
+      <img src="${echapper(p.thumbUrl || p.url)}" alt="${echapper(p.nom)}" loading="lazy"
+           onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${echapper(p.fallbackUrl || p.url)}';}">
+      <div class="photo-actions">
+        <button type="button" class="photo-btn" title="Définir comme photo principale" ${idx === 0 ? 'disabled' : ''} onclick="definirPhotoPrincipale(${i}, ${idx})">⭐</button>
+        <button type="button" class="photo-btn" title="Déplacer à gauche" ${idx === 0 ? 'disabled' : ''} onclick="deplacerPhoto(${i}, ${idx}, -1)">◀</button>
+        <button type="button" class="photo-btn" title="Déplacer à droite" ${idx === liste.length - 1 ? 'disabled' : ''} onclick="deplacerPhoto(${i}, ${idx}, 1)">▶</button>
+        <button type="button" class="photo-btn del" title="Mettre à la corbeille Drive" onclick="supprimerPhotoDrive(${i}, '${echapper(p.id)}')">🗑️</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function chargerPhotosDrive(i, afficherToast) {
+  const appt = appartements[i];
+  const status = document.getElementById(`photosStatus-${i}`);
+  if (!appt || !status) return;
+  status.textContent = "⏳ Synchronisation avec Google Drive…";
+  try {
+    const rep = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "listPhotosDrive", password, apptId: appt.id })
+    });
+    const res = await rep.json();
+    if (res.error) throw new Error(res.error);
+    photosCache[appt.id] = res.photos || [];
+    appt.photos = photosCache[appt.id].map(p => p.id);
+    rendreGrillePhotos(i);
+    if (afficherToast) afficherNotif(`✅ ${photosCache[appt.id].length} photo(s) synchronisée(s) pour ${appt.id}.`, "succes");
+  } catch(e) {
+    status.textContent = "⚠️ Erreur Drive : " + e.message;
+    if (afficherToast) afficherNotif("❌ Erreur Drive : " + e.message, "erreur");
+  }
+}
+
+function compresserImage(file, maxW = 1600, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Lecture du fichier impossible"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Format d'image non supporté"));
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxW) {
+          h = Math.round(h * (maxW / w));
+          w = maxW;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", quality);
+        const baseNom = (file.name || "photo").replace(/\.[^.]+$/, "");
+        resolve({ base64Data: dataUrl, fileName: baseNom + ".jpg", mimeType: "image/jpeg" });
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploaderPhotosDrive(i, inputEl) {
+  const appt = appartements[i];
+  const files = Array.from(inputEl.files || []);
+  inputEl.value = "";
+  if (!appt || files.length === 0) return;
+
+  const status = document.getElementById(`photosStatus-${i}`);
+  if (!photosCache[appt.id]) photosCache[appt.id] = [];
+
+  let reussis = 0;
+  for (let idx = 0; idx < files.length; idx++) {
+    status.textContent = `⏳ Compression & envoi ${idx + 1}/${files.length} (${files[idx].name})…`;
+    try {
+      const comp = await compresserImage(files[idx], 1600, 0.82);
+      const rep = await fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "uploadPhotoDrive",
+          password,
+          apptId: appt.id,
+          fileName: comp.fileName,
+          mimeType: comp.mimeType,
+          base64Data: comp.base64Data
+        })
+      });
+      const res = await rep.json();
+      if (res.error) throw new Error(res.error);
+      photosCache[appt.id].push(res.photo);
+      appt.photos = photosCache[appt.id].map(p => p.id);
+      reussis++;
+      rendreGrillePhotos(i);
+    } catch(e) {
+      afficherNotif(`❌ Échec pour ${files[idx].name} : ${e.message}`, "erreur");
+    }
+  }
+  if (reussis > 0) {
+    afficherNotif(`✅ ${reussis} photo(s) ajoutée(s) dans Drive (${appt.id}).`, "succes");
+  }
+}
+
+async function persisterOrdrePhotos(i) {
+  const appt = appartements[i];
+  const liste = photosCache[appt.id] || [];
+  const ids = liste.map(p => p.id);
+  appt.photos = ids;
+  rendreGrillePhotos(i);
+  try {
+    const rep = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "savePhotosOrder", password, apptId: appt.id, photoIds: ids })
+    });
+    const res = await rep.json();
+    if (res.error) throw new Error(res.error);
+    afficherNotif("✅ Ordre des photos enregistré.", "succes");
+  } catch(e) {
+    afficherNotif("❌ Impossible d'enregistrer l'ordre : " + e.message, "erreur");
+  }
+}
+
+function deplacerPhoto(i, idx, delta) {
+  const appt = appartements[i];
+  const liste = photosCache[appt.id] || [];
+  const cible = idx + delta;
+  if (cible < 0 || cible >= liste.length) return;
+  const tmp = liste[idx];
+  liste[idx] = liste[cible];
+  liste[cible] = tmp;
+  persisterOrdrePhotos(i);
+}
+
+function definirPhotoPrincipale(i, idx) {
+  const appt = appartements[i];
+  const liste = photosCache[appt.id] || [];
+  if (idx <= 0 || idx >= liste.length) return;
+  const [item] = liste.splice(idx, 1);
+  liste.unshift(item);
+  persisterOrdrePhotos(i);
+}
+
+async function supprimerPhotoDrive(i, fileId) {
+  const appt = appartements[i];
+  if (!appt || !confirm("Supprimer cette photo ?\n(Elle sera placée dans la corbeille Google Drive pendant 30 jours.)")) return;
+  afficherLoader(true);
+  try {
+    const rep = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "deletePhotoDrive", password, apptId: appt.id, fileId })
+    });
+    const res = await rep.json();
+    if (res.error) throw new Error(res.error);
+    photosCache[appt.id] = (photosCache[appt.id] || []).filter(p => p.id !== fileId);
+    appt.photos = photosCache[appt.id].map(p => p.id);
+    rendreGrillePhotos(i);
+    afficherNotif("🗑️ Photo déplacée dans la corbeille Drive.", "succes");
+  } catch(e) {
+    afficherNotif("❌ Erreur suppression : " + e.message, "erreur");
+  }
+  afficherLoader(false);
 }
 
 function ajouterSaison(apptIndex) {
