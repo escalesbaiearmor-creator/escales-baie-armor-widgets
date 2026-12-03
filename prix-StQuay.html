@@ -161,7 +161,7 @@
 <!-- ⚙️ CONFIG — Modifie APPT_ID et PAGE_URL pour chaque appartement -->
 <script>
   const APPT_ID = "St Quay";
-  const PAGE_URL = "https://sites.google.com/view/escales-baie-armor/nos-appartements/t2-cosy-vue-mer-tout-%C3%A0-pied-draps-inclus"; // ← URL de la page de l'appartement sur Google Sites
+  const PAGE_URL = "https://sites.google.com/view/escales-baie-armor/nos-appartements/st_quay"; // ← URL de la page de l'appartement sur Google Sites
 </script>
 
 <div id="zone">
@@ -206,10 +206,10 @@ document.addEventListener("DOMContentLoaded", async () => {
           ${badgePromo}
         </div>
       </div>
-      <a class="btn-reserver" href="${PAGE_URL}" target="_top" rel="noopener">Découvrir &amp; Réserver →</a>
+      <a class="btn-reserver" href="${PAGE_URL}" target="_blank" rel="noopener">Découvrir &amp; Réserver →</a>
     `;
   } catch(e) {
-    document.getElementById("zone").innerHTML = `<a class="btn-reserver" href="${PAGE_URL}" target="_top" rel="noopener">Découvrir &amp; Réserver →</a>`;
+    document.getElementById("zone").innerHTML = `<a class="btn-reserver" href="${PAGE_URL}" target="_blank" rel="noopener">Découvrir &amp; Réserver →</a>`;
   }
 });
 </script>
