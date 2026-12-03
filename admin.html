@@ -1290,18 +1290,72 @@ function construireInterfaceConfig() {
       <div class="photos-status" id="photosStatus-${i}">Cliquez sur « Synchroniser Drive » ou ouvrez cet onglet pour charger les photos.</div>
       <div class="photos-grid" id="photosGrid-${i}"></div>
 
-      <p class="section-label">📝 Description</p>
+      <p class="section-label">📝 Fiche logement, localisation &amp; description</p>
+      <div class="form-row">
+        <div class="form-groupe">
+          <label>Ville <span class="optionnel">(affiché en méta)</span></label>
+          <input type="text" id="ville-${i}" value="${echapper(dObj.ville || '')}" placeholder="ex: Saint-Brieuc">
+        </div>
+        <div class="form-groupe">
+          <label>Type de logement <span class="optionnel">(ex: Studio rénové, T2 Vue Mer)</span></label>
+          <input type="text" id="type-${i}" value="${echapper(dObj.type || '')}" placeholder="ex: Studio indépendant">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-groupe">
+          <label>Capacité <span class="optionnel">(ex: 1–2 voyageurs · Lit double)</span></label>
+          <input type="text" id="capacite-${i}" value="${echapper(dObj.capacite || '')}" placeholder="ex: 1–2 personnes · 1 lit double">
+        </div>
+        <div class="form-groupe">
+          <label>Adresse <span class="optionnel">(carte OpenStreetMap approximative)</span></label>
+          <input type="text" id="adresse-${i}" value="${echapper(a.adresse || dObj.adresse || '')}" placeholder="ex: 19 place Baratoux, Saint-Brieuc">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-groupe">
+          <label>Lien vidéo YouTube <span class="optionnel">(optionnel)</span></label>
+          <input type="url" id="youtubeUrl-${i}" value="${echapper(a.youtubeUrl || dObj.youtubeUrl || '')}" placeholder="https://youtu.be/...">
+        </div>
+        <div class="form-groupe">
+          <label>Titre de la vidéo <span class="optionnel">(optionnel)</span></label>
+          <input type="text" id="ytTitre-${i}" value="${echapper(dObj.ytTitre || '')}" placeholder="ex: Découvrez la Baie de Saint-Brieuc">
+        </div>
+      </div>
       <div class="form-groupe">
         <label>Accroche</label>
         <input type="text" id="accroche-${i}" value="${echapper(dObj.accroche || '')}">
       </div>
       <div class="form-groupe">
-        <label>Points forts</label>
+        <label>Points forts <span class="optionnel">(1 par ligne)</span></label>
         <textarea id="points-${i}" rows="4">${echapper(dObj.points || '')}</textarea>
+      </div>
+      <div class="form-groupe">
+        <label>Équipements <span class="optionnel">(1 par ligne, ex: Wi-Fi fibre, Cuisine équipée, Draps inclus…)</span></label>
+        <textarea id="equipements-${i}" rows="4" placeholder="Wi-Fi fibre haut débit&#10;Cuisine équipée&#10;Draps &amp; serviettes fournis&#10;Arrivée autonome (boîte à clés)">${echapper(dObj.equipements || '')}</textarea>
       </div>
       <div class="form-groupe">
         <label>Description complète</label>
         <textarea id="descComplete-${i}" rows="6">${echapper(dObj.descComplete || '')}</textarea>
+      </div>
+
+      <p class="section-label">⭐ Preuve sociale &amp; Bon plan local <span class="optionnel">(optionnel — masqué si vide)</span></p>
+      <div class="form-row">
+        <div class="form-groupe">
+          <label>Note moyenne <span class="optionnel">(ex: 4,9 / 5)</span></label>
+          <input type="text" id="noteAvis-${i}" value="${echapper(dObj.noteAvis || '')}" placeholder="ex: 4,9 / 5">
+        </div>
+        <div class="form-groupe">
+          <label>Nombre / source d'avis <span class="optionnel">(ex: 48 avis vérifiés)</span></label>
+          <input type="text" id="nbAvis-${i}" value="${echapper(dObj.nbAvis || '')}" placeholder="ex: 48 avis voyageurs">
+        </div>
+      </div>
+      <div class="form-groupe">
+        <label>Extraits d'avis voyageurs <span class="optionnel">(1 par ligne, format : « Texte de l'avis » — Prénom)</span></label>
+        <textarea id="avis-${i}" rows="3" placeholder="« Studio impeccable, très calme et super bien placé ! » — Sophie&#10;« Arrivée autonome hyper simple, hôte très réactif. » — Thomas">${echapper(dObj.avis || '')}</textarea>
+      </div>
+      <div class="form-groupe">
+        <label>Mot de l'hôte &amp; bon plan local <span class="optionnel">(optionnel — texte Baie de Saint-Brieuc par défaut si vide)</span></label>
+        <textarea id="bonPlanLocal-${i}" rows="2" placeholder="ex: Ne manquez pas le sentier des douaniers (GR34) et les falaises de Plouha à 20 min !">${echapper(dObj.bonPlanLocal || '')}</textarea>
       </div>
 
       <p class="section-label">✉️ Email de confirmation</p>
@@ -1627,12 +1681,21 @@ async function sauvegarder() {
     promoJours:             parseInt(document.getElementById(`promoJours-${i}`)?.value) || 0,
     promoPct:               parseInt(document.getElementById(`promoPct-${i}`)?.value) || 0,
     photos:                 Array.isArray(a.photos) ? a.photos : [],
-    adresse:                a.adresse || "",
-    youtubeUrl:             a.youtubeUrl || "",
+    adresse:                document.getElementById(`adresse-${i}`).value.trim(),
+    youtubeUrl:             document.getElementById(`youtubeUrl-${i}`).value.trim(),
     description: JSON.stringify({
+      ville:        document.getElementById(`ville-${i}`).value.trim(),
+      type:         document.getElementById(`type-${i}`).value.trim(),
+      capacite:     document.getElementById(`capacite-${i}`).value.trim(),
+      ytTitre:      document.getElementById(`ytTitre-${i}`).value.trim(),
       accroche:     document.getElementById(`accroche-${i}`).value.trim(),
       points:       document.getElementById(`points-${i}`).value.trim(),
-      descComplete: document.getElementById(`descComplete-${i}`).value.trim()
+      equipements:  document.getElementById(`equipements-${i}`).value.trim(),
+      descComplete: document.getElementById(`descComplete-${i}`).value.trim(),
+      noteAvis:     document.getElementById(`noteAvis-${i}`).value.trim(),
+      nbAvis:       document.getElementById(`nbAvis-${i}`).value.trim(),
+      avis:         document.getElementById(`avis-${i}`).value.trim(),
+      bonPlanLocal: document.getElementById(`bonPlanLocal-${i}`).value.trim()
     })
   }));
 

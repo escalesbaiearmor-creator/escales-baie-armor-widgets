@@ -198,17 +198,87 @@
   }
   .footer-legal a { color: var(--gris-txt); text-decoration: underline; }
 
-  /* ── BOUTON FLOTTANT RÉSERVER ── */
-  .btn-reserver-flottant {
-    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-    z-index: 1000; white-space: nowrap;
-    background: var(--bleu); color: #fff; border: none; border-radius: 50px;
-    padding: 15px 38px; font-family: 'DM Sans', sans-serif;
-    font-size: 1rem; font-weight: 600; cursor: pointer;
-    box-shadow: 0 6px 28px rgba(26,60,94,.38);
-    transition: background .2s, transform .15s; display: none;
+  /* ── LEVIERS CONVERSION DIRECTE (BANDEAU AVANTAGES, PROMO, AVIS, HÔTE) ── */
+  .avantages-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    margin-bottom: 14px;
   }
-  .btn-reserver-flottant:hover { background: var(--bleu-clair); transform: translateX(-50%) translateY(-2px); }
+  .avantage-pill {
+    background: var(--blanc); border: 1px solid var(--gris);
+    border-radius: 10px; padding: 9px 10px;
+    font-size: .78rem; color: var(--bleu); font-weight: 500;
+    display: flex; align-items: center; gap: 6px; line-height: 1.3;
+    box-shadow: 0 2px 10px rgba(26,60,94,.05);
+  }
+  .promo-banner {
+    display: none; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px;
+    background: linear-gradient(135deg, #fef9e7, #fef3c7);
+    border: 1.5px solid #e6c66a; border-radius: var(--radius);
+    padding: 12px 16px; margin-bottom: 14px; color: #78350f;
+    font-size: .86rem; line-height: 1.4;
+  }
+  .promo-banner.visible { display: flex; }
+  .promo-banner button {
+    background: var(--bleu); color: #fff; border: none; border-radius: 8px;
+    padding: 8px 14px; font-family: 'DM Sans', sans-serif; font-size: .82rem;
+    font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .promo-banner button:hover { background: var(--bleu-clair); }
+
+  .avis-header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+  }
+  .avis-note-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #fef9e7; border: 1px solid #ecd388; color: var(--bleu);
+    padding: 4px 10px; border-radius: 999px; font-size: .82rem; font-weight: 600;
+  }
+  .avis-liste { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .avis-item {
+    background: var(--fond); border-radius: 8px; padding: 11px 13px;
+    font-size: .84rem; line-height: 1.5; color: var(--bleu);
+    border-left: 3px solid var(--or); font-style: italic;
+  }
+
+  .hote-box {
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .hote-avatar {
+    width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+    background: var(--bleu); color: var(--or);
+    font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hote-body { flex: 1; font-size: .86rem; line-height: 1.55; }
+  .hote-bonplan {
+    margin-top: 8px; padding: 9px 12px; border-radius: 8px;
+    background: #eef4fa; color: var(--bleu); font-size: .83rem;
+  }
+
+  /* ── BOUTON FLOTTANT RÉSERVER + RÉASSURANCE ── */
+  .cta-flottant-wrap {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(247,245,240,.95); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--gris);
+    padding: 10px 14px 10px;
+    display: none; flex-direction: column; align-items: center; gap: 4px;
+    box-shadow: 0 -4px 20px rgba(26,60,94,.10);
+  }
+  .cta-flottant-wrap.visible { display: flex; }
+  .btn-reserver-flottant {
+    white-space: nowrap;
+    background: var(--bleu); color: #fff; border: none; border-radius: 50px;
+    padding: 13px 34px; font-family: 'DM Sans', sans-serif;
+    font-size: .98rem; font-weight: 600; cursor: pointer;
+    box-shadow: 0 4px 18px rgba(26,60,94,.30);
+    transition: background .2s, transform .15s;
+  }
+  .btn-reserver-flottant:hover { background: var(--bleu-clair); transform: translateY(-1px); }
+  .cta-reassurance {
+    font-size: .71rem; color: #6c6457; text-align: center;
+  }
   .btn-prix-tag { color: var(--or); font-weight: 700; margin-left: 6px; }
 
   /* ── MODALE RÉSERVATION (CHANTIER 1 INTÉGRÉ) ── */
@@ -333,15 +403,16 @@
 
   /* ── RESPONSIVE MOBILE (<= 767px) ── */
   @media (max-width: 767px) {
-    body { padding-bottom: 92px; }
+    body { padding-bottom: 108px; }
     .page { padding: 12px 12px 0; }
     .appt-titre { font-size: 1.28rem; }
     .galerie-mosaique { display: none; }
     .galerie-mobile { display: block; }
+    .avantages-bar { grid-template-columns: 1fr 1fr; }
     .infos-grid { grid-template-columns: 1fr; }
     .equip-grille { grid-template-columns: 1fr; }
     .osm-iframe { height: 220px; }
-    .btn-reserver-flottant { width: calc(100% - 28px); text-align: center; padding: 14px 20px; }
+    .btn-reserver-flottant { width: 100%; max-width: 420px; text-align: center; padding: 13px 18px; }
   }
   @media (max-width: 640px) {
     .modale-resa-overlay { padding: 10px 8px; }
@@ -389,8 +460,31 @@
       </div>
     </div>
 
+    <!-- BANDEAU AVANTAGES TARIF DIRECT -->
+    <div class="avantages-bar">
+      <div class="avantage-pill">🏷️ <span>0 € frais de plateforme (tarif direct)</span></div>
+      <div class="avantage-pill">✨ <span>Ménage, draps &amp; serviettes inclus</span></div>
+      <div class="avantage-pill">🔒 <span>Paiement Stripe · Caution non débitée</span></div>
+      <div class="avantage-pill">⚡ <span>Confirmation immédiate par e-mail</span></div>
+    </div>
+
+    <!-- BANDEAU PROMO DERNIÈRE MINUTE (affiché uniquement si active sur nuits libres) -->
+    <div class="promo-banner" id="promoBanner">
+      <div id="promoBannerText"></div>
+      <button type="button" onclick="ouvrirModaleResa()">Voir les dates →</button>
+    </div>
+
     <!-- POINTS FORTS + ÉQUIPEMENTS -->
     <div class="infos-grid" id="infos-grid"></div>
+
+    <!-- PREUVE SOCIALE / AVIS VOYAGEURS (masqué automatiquement si non configuré) -->
+    <div class="carte" id="avis-carte" style="display:none">
+      <div class="avis-header">
+        <h2 style="margin-bottom:0">⭐ Avis voyageurs</h2>
+        <span class="avis-note-badge" id="avis-badge" style="display:none"></span>
+      </div>
+      <div class="avis-liste" id="avis-liste"></div>
+    </div>
 
     <!-- DESCRIPTION -->
     <div class="carte" id="desc-carte" style="display:none">
@@ -416,6 +510,19 @@
       </div>
     </div>
 
+    <!-- ENCART HÔTE & BON PLAN LOCAL BAIE DE SAINT-BRIEUC -->
+    <div class="carte" id="hote-carte">
+      <h2>👋 Votre hôte &amp; bon plan local</h2>
+      <div class="hote-box">
+        <div class="hote-avatar">Q</div>
+        <div class="hote-body">
+          <strong>Quentin — Escales Baie d'Armor</strong><br>
+          <span style="color:#6c6457;">Hôte local en Côtes-d'Armor · Arrivée autonome flexible dès 15h · Réponse rapide 7j/7 avant et pendant votre séjour.</span>
+          <div class="hote-bonplan" id="hote-bonplan"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- PIED DE PAGE -->
     <div class="footer-legal">
       <a href="https://sites.google.com/view/escales-baie-armor/questions-fr%C3%A9quentes/mentions-l%C3%A9gales-cgv"
@@ -425,10 +532,13 @@
   </div>
 </div>
 
-<!-- BOUTON FLOTTANT RÉSERVER -->
-<button type="button" class="btn-reserver-flottant" id="btn-reserver" onclick="ouvrirModaleResa()">
-  🔒 Réserver<span class="btn-prix-tag" id="btn-prix" style="display:none"></span>
-</button>
+<!-- BARRE FLOTTANTE RÉSERVER + RÉASSURANCE -->
+<div class="cta-flottant-wrap" id="cta-flottant">
+  <button type="button" class="btn-reserver-flottant" id="btn-reserver" onclick="ouvrirModaleResa()">
+    🔒 Réserver en direct<span class="btn-prix-tag" id="btn-prix" style="display:none"></span>
+  </button>
+  <div class="cta-reassurance">Confirmation immédiate · Paiement sécurisé Stripe · Caution Swikly sans débit</div>
+</div>
 
 <!-- ═══════════════════════════════════════════
      CARROUSEL PLEIN ÉCRAN (LIGHTBOX)
@@ -656,7 +766,7 @@ async function initialiserPage() {
     document.getElementById("selectAppt").onchange = onApptChange;
     document.getElementById("page-loader").style.display = "none";
     document.getElementById("page-appt").style.display = "block";
-    document.getElementById("btn-reserver").style.display = "block";
+    document.getElementById("cta-flottant").classList.add("visible");
   }
 }
 
@@ -673,7 +783,7 @@ function afficherInfosAppt(appt) {
   document.getElementById("appt-nom").textContent = nom;
   document.title = nom + " — Escales Baie d'Armor";
 
-  document.getElementById("btn-reserver").style.display = "block";
+  document.getElementById("cta-flottant").classList.add("visible");
   const prixAppel = appt.prixAppel !== undefined ? appt.prixAppel : appt.prixNuit;
   const prixEl = document.getElementById("btn-prix");
   prixEl.textContent = ` · dès ${prixAppel} €/nuit`;
@@ -681,6 +791,19 @@ function afficherInfosAppt(appt) {
 
   let desc = {};
   try { desc = JSON.parse(appt.description || "{}"); } catch(e) {}
+
+  // Bandeau promo dernière minute (si active sur nuits libres)
+  const promoEl = document.getElementById("promoBanner");
+  if (appt.promoActive && appt.promoPct > 0) {
+    const prixRef = appt.prixBaseAujourdhui || appt.prixNuit;
+    document.getElementById("promoBannerText").innerHTML =
+      `<strong>⚡ Offre dernière minute (-${appt.promoPct}%)</strong> : profitez de nuits libres à <strong>${prixAppel} €/nuit</strong>` +
+      (prixRef > prixAppel ? ` au lieu de <span style="text-decoration:line-through;opacity:.75">${prixRef} €</span>` : "") +
+      ` (sans frais de plateforme).`;
+    promoEl.classList.add("visible");
+  } else {
+    promoEl.classList.remove("visible");
+  }
 
   // Méta
   const metaEl = document.getElementById("appt-meta");
@@ -698,6 +821,30 @@ function afficherInfosAppt(appt) {
 
   // Points forts + Équipements
   rendreInfosGrid(desc);
+
+  // Preuve sociale / Avis voyageurs (masqué si vide)
+  const avisCarte = document.getElementById("avis-carte");
+  const avisListe = (desc.avis || "").split("\n").map(l => l.trim()).filter(Boolean);
+  if (desc.noteAvis || avisListe.length > 0) {
+    avisCarte.style.display = "block";
+    const badge = document.getElementById("avis-badge");
+    if (desc.noteAvis || desc.nbAvis) {
+      badge.textContent = `★★★★★ ${[desc.noteAvis, desc.nbAvis].filter(Boolean).join(" · ")}`;
+      badge.style.display = "inline-flex";
+    } else {
+      badge.style.display = "none";
+    }
+    document.getElementById("avis-liste").innerHTML = avisListe.map(a => `<div class="avis-item">${a}</div>`).join("");
+  } else {
+    avisCarte.style.display = "none";
+  }
+
+  // Bon plan local Baie de Saint-Brieuc / Saint-Quay-Portrieux
+  const estStQuay = normId(appt.id) === "st_quay";
+  const bonPlanDefaut = estStQuay
+    ? "🌊 Bon plan local : balade à pied sur le sentier des douaniers (GR34), piscine d'eau de mer du Casino et coucher de soleil sur le port de Saint-Quay-Portrieux."
+    : "🌊 Bon plan local : à quelques minutes du centre historique de Saint-Brieuc, découvrez le port du Légué, la plage des Rosaires et les falaises de Plouha sur le GR34.";
+  document.getElementById("hote-bonplan").textContent = desc.bonPlanLocal || bonPlanDefaut;
 
   // Description
   if (desc.accroche || desc.descComplete) {
