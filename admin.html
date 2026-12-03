@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin — Escales Baie d'Armor</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@400;500;600;700&display=swap');
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
     --bleu:      #1a3c5e;
@@ -14,16 +14,19 @@
     --fond:      #f0ede8;
     --blanc:     #ffffff;
     --gris:      #e2ddd8;
-    --gris-txt:  #8a8070;
+    --gris-txt:  #787062;
     --rouge:     #c0392b;
     --vert:      #27ae60;
-    --ombre:     0 4px 30px rgba(26,60,94,.12);
+    --orange:    #d97706;
+    --ombre:     0 4px 24px rgba(26,60,94,.10);
   }
+  html, body { width: 100%; overflow-x: hidden; }
   body {
     font-family: 'DM Sans', sans-serif;
     background: var(--fond);
     color: var(--bleu);
     min-height: 100vh;
+    font-size: 15px;
   }
 
   /* ── Login ── */
@@ -33,239 +36,318 @@
   }
   .login-box {
     background: var(--blanc); border-radius: 16px;
-    box-shadow: var(--ombre); padding: 40px;
+    box-shadow: var(--ombre); padding: 34px 26px;
     width: 100%; max-width: 380px; text-align: center;
   }
   .login-box .logo {
     font-family: 'Playfair Display', serif;
     font-size: 1.4rem; color: var(--bleu); margin-bottom: 6px;
   }
-  .login-box .sous-logo { color: var(--gris-txt); font-size: .85rem; margin-bottom: 28px; }
+  .login-box .sous-logo { color: var(--gris-txt); font-size: .86rem; margin-bottom: 24px; }
   .login-box input {
-    width: 100%; padding: 12px 16px;
+    width: 100%; padding: 12px 14px;
     border: 1.5px solid var(--gris); border-radius: 8px;
-    font-family: 'DM Sans', sans-serif; font-size: 1rem;
+    font-family: 'DM Sans', sans-serif; font-size: 16px;
     color: var(--bleu); background: var(--fond); margin-bottom: 14px;
-    transition: border-color .2s;
   }
   .login-box input:focus { outline: none; border-color: var(--bleu-clair); }
   .btn-primary {
-    width: 100%; padding: 12px;
-    background: var(--bleu); color: white; border: none;
-    border-radius: 8px; font-family: 'DM Sans', sans-serif;
-    font-size: 1rem; font-weight: 500; cursor: pointer;
-    transition: background .2s;
+    width: 100%; padding: 12px; background: var(--bleu); color: white;
+    border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif;
+    font-size: 1rem; font-weight: 600; cursor: pointer;
   }
   .btn-primary:hover { background: var(--bleu-clair); }
-  .btn-primary:disabled { background: var(--gris-txt); cursor: not-allowed; }
-  .msg-login-erreur {
-    color: var(--rouge); font-size: .85rem; margin-top: 10px; display: none;
-  }
+  .msg-login-erreur { color: var(--rouge); font-size: .86rem; margin-top: 10px; display: none; }
 
-  /* ── App ── */
+  /* ── App & Header ── */
   .app { display: none; }
   .app.visible { display: block; }
-
   header {
     background: var(--bleu); color: white;
-    padding: 16px 32px; display: flex;
-    align-items: center; justify-content: space-between;
+    padding: 12px 18px; display: flex;
+    align-items: center; justify-content: space-between; gap: 10px;
     position: sticky; top: 0; z-index: 100;
     box-shadow: 0 2px 12px rgba(0,0,0,.15);
   }
-  header .titre {
-    font-family: 'Playfair Display', serif; font-size: 1.2rem;
-  }
-  header .subtitle { font-size: .78rem; opacity: .7; margin-top: 2px; }
-  .btn-deconnexion {
+  header .titre { font-family: 'Playfair Display', serif; font-size: 1.1rem; }
+  header .subtitle { font-size: .74rem; opacity: .75; margin-top: 1px; }
+  .header-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+  .btn-hdr {
     background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
-    color: white; padding: 7px 16px; border-radius: 6px;
-    font-family: 'DM Sans', sans-serif; font-size: .85rem;
-    cursor: pointer; transition: background .2s;
+    color: white; padding: 7px 12px; border-radius: 6px;
+    font-family: 'DM Sans', sans-serif; font-size: .82rem; font-weight: 500;
+    cursor: pointer; white-space: nowrap;
   }
-  .btn-deconnexion:hover { background: rgba(255,255,255,.25); }
+  .btn-hdr:hover { background: rgba(255,255,255,.26); }
 
-  .container { max-width: 900px; margin: 0 auto; padding: 30px 20px; }
+  /* ── Main nav 3 vues ── */
+  .main-nav {
+    background: var(--blanc); border-bottom: 1.5px solid var(--gris);
+    display: flex; justify-content: center; gap: 6px;
+    padding: 8px 12px; position: sticky; top: 56px; z-index: 90;
+    overflow-x: auto;
+  }
+  .nav-btn {
+    border: 1.5px solid transparent; background: transparent;
+    color: var(--gris-txt); padding: 9px 14px; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: .88rem; font-weight: 600;
+    cursor: pointer; white-space: nowrap; transition: all .15s;
+  }
+  .nav-btn:hover { background: var(--fond); color: var(--bleu); }
+  .nav-btn.active { background: var(--bleu); color: #fff; }
 
-  /* ── Saisons ── */
-  .saison-ligne {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr auto;
-    gap: 8px; align-items: end;
-    margin-bottom: 10px;
-    background: var(--fond);
-    padding: 12px;
-    border-radius: 8px;
-    border: 1px solid var(--gris);
-  }
-  .saison-ligne label {
-    font-size: .72rem; font-weight: 600; color: var(--bleu);
-    text-transform: uppercase; letter-spacing: .04em;
-    display: block; margin-bottom: 4px;
-  }
-  .saison-ligne input, .saison-ligne select {
-    width: 100%; padding: 8px 10px;
-    border: 1.5px solid var(--gris); border-radius: 6px;
-    font-family: 'DM Sans', sans-serif; font-size: .85rem;
-    color: var(--bleu); background: var(--blanc);
-  }
-  .saison-preview {
-    font-size: .78rem; color: var(--gris-txt);
-    margin-top: 6px; font-style: italic;
-  }
-  .saison-preview strong { color: var(--bleu); }
-  .btn-add-saison {
-    padding: 8px 14px; background: none;
-    color: var(--bleu-clair); border: 1.5px solid var(--bleu-clair);
-    border-radius: 8px; font-family: 'DM Sans', sans-serif;
-    font-size: .82rem; cursor: pointer; transition: all .2s; margin-top: 8px;
-  }
-  .btn-add-saison:hover { background: var(--bleu-clair); color: white; }
-  .btn-del-saison {
-    background: none; border: none; color: var(--rouge);
-    cursor: pointer; font-size: 1.1rem; padding: 4px;
-    align-self: center;
-  }
-  @media (max-width: 600px) {
-    .saison-ligne { grid-template-columns: 1fr 1fr; }
-  }
+  .container { max-width: 1120px; margin: 0 auto; padding: 18px 14px 40px; }
+  .vue { display: none; }
+  .vue.active { display: block; }
 
-  /* ── Barre d'actions ── */
-  .btn-add {
-    padding: 11px 20px; background: var(--blanc);
-    color: var(--bleu); border: 1.5px solid var(--bleu);
-    border-radius: 8px; font-family: 'DM Sans', sans-serif;
-    font-size: .9rem; font-weight: 500; cursor: pointer;
-    transition: all .2s; display: flex; align-items: center; gap: 6px;
+  /* ── Cards & Buttons ── */
+  .card {
+    background: var(--blanc); border-radius: 12px;
+    border: 1px solid var(--gris); box-shadow: var(--ombre);
+    padding: 18px; margin-bottom: 16px;
   }
-  .btn-add:hover { background: var(--bleu); color: white; }
-
-  .btn-delete {
-    padding: 8px 14px; background: none;
-    color: var(--rouge); border: 1.5px solid var(--rouge);
-    border-radius: 8px; font-family: 'DM Sans', sans-serif;
-    font-size: .82rem; cursor: pointer; transition: all .2s;
-    margin-top: 20px;
-  }
-  .btn-delete:hover { background: var(--rouge); color: white; }
-
-  .actions-bar {
+  .card-title {
+    font-family: 'Playfair Display', serif; font-size: 1.08rem;
+    color: var(--bleu); margin-bottom: 12px;
     display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
-  }
-  .actions-bar h1 {
-    font-family: 'Playfair Display', serif; font-size: 1.4rem;
+    flex-wrap: wrap; gap: 8px;
   }
   .btn-save {
-    padding: 11px 24px; background: var(--or); color: white;
+    padding: 10px 18px; background: var(--or); color: white;
     border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif;
-    font-size: .95rem; font-weight: 600; cursor: pointer;
-    transition: all .2s; display: flex; align-items: center; gap: 8px;
+    font-size: .9rem; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
   }
-  .btn-save:hover { background: #b8963e; transform: translateY(-1px); }
-  .btn-save:disabled { background: var(--gris-txt); transform: none; cursor: not-allowed; }
+  .btn-save:hover { background: #b8963e; }
+  .btn-save:disabled { background: var(--gris-txt); cursor: not-allowed; }
+  .btn-sec {
+    padding: 9px 14px; background: var(--blanc); color: var(--bleu);
+    border: 1.5px solid var(--bleu); border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: .86rem; font-weight: 500;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-sec:hover { background: var(--bleu); color: #fff; }
+  .btn-sm {
+    padding: 6px 10px; border-radius: 6px; font-size: .78rem; font-weight: 600;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; border: 1px solid var(--gris);
+    background: var(--fond); color: var(--bleu); white-space: nowrap;
+  }
+  .btn-sm:hover { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+  .btn-sm.danger { color: var(--rouge); border-color: #f3c6c2; background: #fdecea; }
+  .btn-sm.danger:hover { background: var(--rouge); color: #fff; }
 
-  /* ── Notification ── */
   .notif {
-    padding: 12px 18px; border-radius: 8px; margin-bottom: 20px;
-    font-size: .9rem; display: none; align-items: center; gap: 8px;
+    padding: 11px 16px; border-radius: 8px; margin-bottom: 14px;
+    font-size: .88rem; display: none; align-items: center; gap: 8px; font-weight: 500;
   }
-  .notif.succes { background: #e9f7ef; color: var(--vert); display: flex; }
+  .notif.succes { background: #e9f7ef; color: #1e7e46; display: flex; }
   .notif.erreur { background: #fdecea; color: var(--rouge); display: flex; }
 
-  /* ── Tabs appartements ── */
+  /* ── Planning Timeline ── */
+  .plan-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+  }
+  .plan-nav-grp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .legende-bar {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px;
+    font-size: .76rem; color: var(--gris-txt); margin-bottom: 10px;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .leg-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .leg-dot.direct { background: #1a3c5e; }
+  .leg-dot.ical { background: #e67e22; }
+  .leg-dot.manuel { background: #555e68; }
+  .leg-dot.conflit { background: #c0392b; }
+
+  .timeline-wrap {
+    width: 100%; overflow-x: auto; border: 1px solid var(--gris);
+    border-radius: 8px; -webkit-overflow-scrolling: touch;
+  }
+  table.timeline {
+    border-collapse: collapse; width: 100%; min-width: 680px;
+    font-size: .76rem;
+  }
+  table.timeline th, table.timeline td {
+    border: 1px solid #ebe6df; text-align: center; padding: 5px 2px;
+    height: 38px;
+  }
+  table.timeline th.col-appt, table.timeline td.col-appt {
+    position: sticky; left: 0; z-index: 2; background: var(--blanc);
+    text-align: left; padding: 6px 10px; min-width: 112px; max-width: 135px;
+    font-weight: 600; color: var(--bleu); border-right: 2px solid var(--gris);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  table.timeline thead th {
+    background: #f8f6f2; color: var(--bleu); font-weight: 600;
+    min-width: 34px; line-height: 1.15;
+  }
+  table.timeline thead th.today { background: #dbeafe; color: #1e40af; }
+  table.timeline thead th.wknd { background: #f2ede6; }
+  .cell-jour { position: relative; cursor: pointer; transition: opacity .15s; }
+  .cell-jour:hover { opacity: .82; }
+  .cell-libre { background: #ffffff; color: #bbb3a5; }
+  .cell-direct { background: #1a3c5e; color: #fff; font-weight: 600; }
+  .cell-ical { background: #e67e22; color: #fff; font-weight: 600; }
+  .cell-manuel { background: #555e68; color: #fff; font-weight: 600; }
+  .cell-conflit { background: #c0392b; color: #fff; font-weight: 700; }
+  .badge-rot {
+    position: absolute; top: 1px; right: 1px;
+    font-size: .62rem; background: #fef08a; color: #854d0e;
+    border-radius: 3px; padding: 0 2px; line-height: 1.1; font-weight: 700;
+  }
+
+  .detail-box {
+    margin-top: 12px; padding: 14px; border-radius: 10px;
+    background: #f8f6f2; border: 1.5px solid var(--bleu-clair);
+    display: none; font-size: .86rem; line-height: 1.5;
+  }
+  .detail-box.visible { display: block; }
+  .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+  /* ── Quick Block Form ── */
+  .block-form {
+    display: none; background: #f8f6f2; border: 1.5px solid var(--gris);
+    border-radius: 10px; padding: 14px; margin-bottom: 14px;
+  }
+  .block-form.visible { display: block; }
+  .block-grid {
+    display: grid; grid-template-columns: 1.2fr 1fr 1fr 1.2fr auto;
+    gap: 10px; align-items: end;
+  }
+  @media (max-width: 760px) { .block-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 480px) { .block-grid { grid-template-columns: 1fr; } }
+
+  /* ── Listes arrivées / blocages ── */
+  .event-list { display: flex; flex-direction: column; gap: 8px; }
+  .event-row {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px; padding: 11px 13px;
+    border: 1px solid var(--gris); border-radius: 8px; background: #fcfbf9;
+    font-size: .86rem;
+  }
+  .pill {
+    display: inline-block; padding: 2px 7px; border-radius: 999px;
+    font-size: .72rem; font-weight: 600; vertical-align: middle;
+  }
+  .pill.direct { background: #dbeafe; color: #1e3a8a; }
+  .pill.ical { background: #ffedd5; color: #9a3412; }
+  .pill.manuel { background: #e5e7eb; color: #374151; }
+  .pill.rot { background: #fef08a; color: #854d0e; }
+  .pill.promo { background: #dcfce7; color: #166534; }
+
+  /* ── Finances & Tarifs ── */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 10px; margin-bottom: 14px;
+  }
+  @media (max-width: 860px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 420px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi-card {
+    background: #f8f6f2; border: 1px solid var(--gris); border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .kpi-card.highlight { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+  .kpi-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; opacity: .75; margin-bottom: 4px; }
+  .kpi-val { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; }
+  .kpi-card.highlight .kpi-val { color: var(--or); }
+  .kpi-sub { font-size: .72rem; opacity: .75; margin-top: 2px; }
+
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.data-table {
+    width: 100%; border-collapse: collapse; font-size: .85rem; min-width: 560px;
+  }
+  table.data-table th, table.data-table td {
+    padding: 9px 8px; border-bottom: 1px solid var(--gris); text-align: left;
+  }
+  table.data-table th {
+    font-size: .72rem; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--gris-txt); background: #f8f6f2;
+  }
+  table.data-table input[type="number"] {
+    width: 78px; padding: 6px 8px; border: 1.5px solid var(--gris);
+    border-radius: 6px; font-size: 15px; color: var(--bleu); background: var(--blanc);
+  }
+
+  .filter-bar {
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px;
+  }
+  .filter-bar select {
+    padding: 8px 12px; border: 1.5px solid var(--gris); border-radius: 8px;
+    font-size: 15px; background: var(--fond); color: var(--bleu); font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ── Config Logements (existant amélioré) ── */
   .tabs {
-    display: flex; gap: 6px; margin-bottom: 0;
-    overflow-x: auto; padding-bottom: 0;
+    display: flex; gap: 6px; overflow-x: auto;
     border-bottom: 2px solid var(--gris);
   }
   .tab {
-    padding: 10px 18px; border-radius: 8px 8px 0 0;
-    border: none; background: none; cursor: pointer;
-    font-family: 'DM Sans', sans-serif; font-size: .88rem;
-    color: var(--gris-txt); white-space: nowrap;
-    transition: all .2s; border: 1.5px solid transparent;
-    border-bottom: none; position: relative; top: 2px;
+    padding: 9px 15px; border-radius: 8px 8px 0 0;
+    border: 1.5px solid transparent; border-bottom: none;
+    background: none; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    font-size: .86rem; color: var(--gris-txt); white-space: nowrap;
+    position: relative; top: 2px;
   }
-  .tab:hover { background: var(--gris); color: var(--bleu); }
   .tab.active {
     background: var(--blanc); color: var(--bleu);
     border-color: var(--gris); font-weight: 600;
-    border-bottom-color: var(--blanc);
   }
-
-  /* ── Panel appartement ── */
   .panel {
     background: var(--blanc); border-radius: 0 12px 12px 12px;
     border: 1.5px solid var(--gris); border-top: none;
-    padding: 28px; display: none;
+    padding: 20px; display: none;
   }
   .panel.active { display: block; }
-
-  .form-groupe { margin-bottom: 20px; }
+  .form-groupe { margin-bottom: 16px; }
   .form-groupe label {
-    display: block; font-size: .78rem; font-weight: 600;
-    color: var(--bleu); margin-bottom: 6px;
-    text-transform: uppercase; letter-spacing: .06em;
+    display: block; font-size: .75rem; font-weight: 600;
+    color: var(--bleu); margin-bottom: 5px;
+    text-transform: uppercase; letter-spacing: .05em;
   }
   .form-groupe label .optionnel {
-    font-weight: 400; text-transform: none; color: var(--gris-txt);
-    letter-spacing: 0; font-size: .75rem;
+    font-weight: 400; text-transform: none; color: var(--gris-txt); letter-spacing: 0;
   }
-  .form-groupe input[type="text"],
-  .form-groupe input[type="number"],
-  .form-groupe input[type="url"],
-  .form-groupe textarea {
-    width: 100%; padding: 11px 14px;
+  .form-groupe input, .form-groupe select, .form-groupe textarea,
+  .block-form input, .block-form select {
+    width: 100%; padding: 10px 12px;
     border: 1.5px solid var(--gris); border-radius: 8px;
-    font-family: 'DM Sans', sans-serif; font-size: .93rem;
-    color: var(--bleu); background: var(--fond); transition: border-color .2s;
-    resize: vertical;
+    font-family: 'DM Sans', sans-serif; font-size: 16px;
+    color: var(--bleu); background: var(--fond);
   }
-  .form-groupe input:focus,
-  .form-groupe textarea:focus { outline: none; border-color: var(--bleu-clair); }
-  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-groupe textarea { resize: vertical; }
+  .form-groupe input:focus, .form-groupe textarea:focus, .form-groupe select:focus {
+    outline: none; border-color: var(--bleu-clair);
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
-
-  .aide {
-    font-size: .78rem; color: var(--gris-txt); margin-top: 5px; line-height: 1.5;
-  }
-
+  .aide { font-size: .76rem; color: var(--gris-txt); margin-top: 4px; line-height: 1.45; }
   .section-label {
     font-family: 'Playfair Display', serif; font-size: 1rem;
-    color: var(--bleu); margin: 24px 0 16px;
-    padding-bottom: 8px; border-bottom: 1px solid var(--gris);
+    color: var(--bleu); margin: 20px 0 12px;
+    padding-bottom: 6px; border-bottom: 1px solid var(--gris);
+  }
+  .ical-copy-row { display: flex; gap: 8px; align-items: center; }
+  .ical-copy-row input { flex: 1; font-size: 13px; background: #f8f6f2; }
+  .saison-ligne {
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr auto;
+    gap: 8px; align-items: end; margin-bottom: 10px;
+    background: var(--fond); padding: 10px; border-radius: 8px; border: 1px solid var(--gris);
+  }
+  .saison-ligne label { font-size: .7rem; margin-bottom: 3px; }
+  .saison-ligne input, .saison-ligne select { padding: 7px 8px; font-size: 14px; background: var(--blanc); }
+  .btn-del-saison { background: none; border: none; color: var(--rouge); cursor: pointer; font-size: 1.1rem; padding: 6px; }
+  @media (max-width: 640px) {
+    .saison-ligne { grid-template-columns: 1fr 1fr; }
+    header { padding: 10px 12px; }
+    header .subtitle { display: none; }
+    .container { padding: 12px 10px 32px; }
+    .card, .panel { padding: 14px; }
   }
 
-  /* ── Prix live ── */
-  .prix-preview {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: var(--bleu); color: white; border-radius: 6px;
-    padding: 4px 12px; font-size: .85rem; margin-top: 6px;
-  }
-  .prix-preview strong { color: var(--or); }
-
-  .btn-add {
-    padding: 11px 20px; background: var(--blanc); color: var(--bleu);
-    border: 1.5px solid var(--bleu); border-radius: 8px;
-    font-family: 'DM Sans', sans-serif; font-size: .9rem; font-weight: 500;
-    cursor: pointer; transition: all .2s; display: flex; align-items: center; gap: 6px;
-  }
-  .btn-add:hover { background: var(--bleu); color: white; }
-
-  .btn-delete {
-    padding: 7px 14px; background: none; color: var(--rouge);
-    border: 1.5px solid var(--rouge); border-radius: 6px;
-    font-family: 'DM Sans', sans-serif; font-size: .82rem;
-    cursor: pointer; transition: all .2s; margin-top: 20px;
-  }
-  .btn-delete:hover { background: var(--rouge); color: white; }
-
-  .panel-footer { display: flex; justify-content: flex-end; margin-top: 10px; border-top: 1px solid var(--gris); padding-top: 16px; }
   .loader-overlay {
-    position: fixed; inset: 0; background: rgba(247,245,240,.85);
-    display: none; align-items: center; justify-content: center;
-    z-index: 999;
+    position: fixed; inset: 0; background: rgba(247,245,240,.82);
+    display: none; align-items: center; justify-content: center; z-index: 999;
   }
   .spinner {
     width: 36px; height: 36px;
@@ -277,15 +359,14 @@
 </head>
 <body>
 
-<!-- LOADER -->
 <div class="loader-overlay" id="loader"><div class="spinner"></div></div>
 
 <!-- LOGIN -->
 <div class="login-page" id="loginPage">
   <div class="login-box">
     <div class="logo">Escales Baie d'Armor</div>
-    <div class="sous-logo">Interface d'administration</div>
-    <input type="password" id="inputPassword" placeholder="Mot de passe" onkeydown="if(event.key==='Enter')seConnecter()">
+    <div class="sous-logo">Tableau de bord &amp; Administration</div>
+    <input type="password" id="inputPassword" placeholder="Mot de passe" autocomplete="current-password" onkeydown="if(event.key==='Enter')seConnecter()">
     <button class="btn-primary" onclick="seConnecter()">Se connecter</button>
     <div class="msg-login-erreur" id="msgLoginErreur">Mot de passe incorrect</div>
   </div>
@@ -295,26 +376,161 @@
 <div class="app" id="app">
   <header>
     <div>
-      <div class="titre">🏠 Escales Baie d'Armor — Admin</div>
-      <div class="subtitle">Gestion des appartements</div>
+      <div class="titre">🏠 Escales Baie d'Armor</div>
+      <div class="subtitle">Planning · Finances · Configuration</div>
     </div>
-    <button class="btn-deconnexion" onclick="seDeconnecter()">Déconnexion</button>
+    <div class="header-actions">
+      <button class="btn-hdr" onclick="rafraichirTout()" title="Vider le cache iCal et recharger">🔄 Actualiser</button>
+      <button class="btn-hdr" onclick="seDeconnecter()">Déconnexion</button>
+    </div>
   </header>
 
-  <div class="container">
-    <div class="actions-bar">
-      <h1>Mes appartements</h1>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn-add" onclick="viderCache()">🔄 Vider le cache</button>
-        <button class="btn-add" onclick="ajouterAppartement()">➕ Ajouter un appartement</button>
-        <button class="btn-save" id="btnSave" onclick="sauvegarder()">💾 Sauvegarder</button>
-      </div>
-    </div>
+  <nav class="main-nav">
+    <button class="nav-btn active" id="nav-planning" onclick="changerVue('planning')">📅 Planning</button>
+    <button class="nav-btn" id="nav-finances" onclick="changerVue('finances')">💶 Tarifs &amp; Finances</button>
+    <button class="nav-btn" id="nav-config" onclick="changerVue('config')">⚙️ Config Logements</button>
+  </nav>
 
+  <div class="container">
     <div class="notif" id="notif"></div>
 
-    <div class="tabs" id="tabs"></div>
-    <div id="panels"></div>
+    <!-- ===================================================== -->
+    <!--  VUE 1 : PLANNING CONSOLIDÉ + ACTIONS RAPIDES         -->
+    <!-- ===================================================== -->
+    <section class="vue active" id="vue-planning">
+      <div class="card">
+        <div class="card-title">
+          <span>📅 Planning consolidé multi-logements</span>
+          <button class="btn-sec" onclick="toggleBlocageForm()">🔒 + Bloquer des dates</button>
+        </div>
+
+        <!-- Formulaire blocage manuel -->
+        <div class="block-form" id="blockForm">
+          <div style="font-weight:600;margin-bottom:10px;font-size:.9rem;">Ajouter un blocage manuel (ferme le site + export iCal Airbnb)</div>
+          <div class="block-grid">
+            <div>
+              <label style="display:block;font-size:.72rem;font-weight:600;margin-bottom:4px;">Logement</label>
+              <select id="blkAppt"></select>
+            </div>
+            <div>
+              <label style="display:block;font-size:.72rem;font-weight:600;margin-bottom:4px;">Début (1re nuit)</label>
+              <input type="date" id="blkDebut">
+            </div>
+            <div>
+              <label style="display:block;font-size:.72rem;font-weight:600;margin-bottom:4px;">Fin (jour départ)</label>
+              <input type="date" id="blkFin">
+            </div>
+            <div>
+              <label style="display:block;font-size:.72rem;font-weight:600;margin-bottom:4px;">Motif</label>
+              <input type="text" id="blkMotif" placeholder="ex: Travaux, Perso…">
+            </div>
+            <button class="btn-save" onclick="enregistrerBlocage()">Bloquer</button>
+          </div>
+        </div>
+
+        <div class="plan-toolbar">
+          <div class="plan-nav-grp">
+            <button class="btn-sm" onclick="decalerPlanning(-7)">‹ -7j</button>
+            <button class="btn-sm" onclick="revenirAujourdhui()">Aujourd'hui</button>
+            <button class="btn-sm" onclick="decalerPlanning(7)">+7j ›</button>
+          </div>
+          <div class="plan-nav-grp">
+            <button class="btn-sm" id="btnRange14" onclick="changerDureePlanning(14)">14 jours</button>
+            <button class="btn-sm" id="btnRange30" onclick="changerDureePlanning(30)">30 jours</button>
+          </div>
+        </div>
+
+        <div class="legende-bar">
+          <span class="leg-item"><span class="leg-dot direct"></span>Réservation directe</span>
+          <span class="leg-item"><span class="leg-dot ical"></span>Airbnb / Booking (iCal)</span>
+          <span class="leg-item"><span class="leg-dot manuel"></span>Blocage manuel</span>
+          <span class="leg-item"><span class="leg-dot conflit"></span>⚠️ Conflit</span>
+          <span class="leg-item">⚡ Rotation (départ 10h / arrivée 15h)</span>
+        </div>
+
+        <div class="timeline-wrap" id="timelineWrap"></div>
+        <div class="detail-box" id="detailBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>⚡ Prochaines arrivées &amp; rotations (14 jours)</span></div>
+        <div class="event-list" id="listeProchaines"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🔒 Blocages manuels enregistrés</span></div>
+        <div class="event-list" id="listeBlocages"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!--  VUE 2 : TARIFS & FINANCES                            -->
+    <!-- ===================================================== -->
+    <section class="vue" id="vue-finances">
+      <div class="card">
+        <div class="card-title">
+          <span>⚡ Pilotage rapide des tarifs &amp; promos</span>
+          <button class="btn-save" id="btnSaveTarifs" onclick="sauvegarderTarifsRapides()">💾 Enregistrer les tarifs</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Logement</th>
+                <th>Base (€/nuit)</th>
+                <th>Promo (jours)</th>
+                <th>Promo (%)</th>
+                <th>Prix d'appel live</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyTarifs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>💶 Synthèse financière (réservations directes)</span></div>
+        <div class="filter-bar">
+          <select id="filtreMois" onchange="rendreFinances()"></select>
+          <select id="filtreApptFin" onchange="rendreFinances()"></select>
+        </div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="aide" style="margin-bottom:12px;">
+          * Frais Stripe estimés : 1,5 % + 0,25 € par transaction carte EEE. Le taux d'occupation combine direct + iCal sur la période choisie.
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Dates</th>
+                <th>Logement</th>
+                <th>Voyageur</th>
+                <th>Nuits</th>
+                <th>Total TTC</th>
+                <th>Net estimé</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyResas"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!--  VUE 3 : CONFIGURATION DES LOGEMENTS                  -->
+    <!-- ===================================================== -->
+    <section class="vue" id="vue-config">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <h2 style="font-family:'Playfair Display',serif;font-size:1.25rem;">Configuration des appartements</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sec" onclick="ajouterAppartement()">➕ Ajouter</button>
+          <button class="btn-save" id="btnSave" onclick="sauvegarder()">💾 Sauvegarder</button>
+        </div>
+      </div>
+      <div class="tabs" id="tabs"></div>
+      <div id="panels"></div>
+    </section>
   </div>
 </div>
 
@@ -323,313 +539,839 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbwIAKkMlKJRPa8Ue8KJjK8p
 
 let password = "";
 let appartements = [];
-let ongletActif = 0;
+let reservations = [];
+let blocages = [];
+let icalEventsByAppt = {};
+let ongletConfigActif = 0;
 
-// ── CONNEXION ──
+let planningStart = new Date();
+planningStart.setHours(0, 0, 0, 0);
+let planningDays = 14;
+
+function normId(id) {
+  return String(id || "").trim().replace(/[\s_]+/g, "_").toLowerCase();
+}
+function fmtYMD(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function parseYMD(str) {
+  const m = String(str || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10)) : null;
+}
+function fmtFR(ymd) {
+  const d = parseYMD(ymd);
+  return d ? d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" }) : (ymd || "—");
+}
+function echapper(s) {
+  return String(s || "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function afficherLoader(v) {
+  document.getElementById("loader").style.display = v ? "flex" : "none";
+}
+function afficherNotif(msg, type) {
+  const el = document.getElementById("notif");
+  el.textContent = msg;
+  el.className = "notif " + type;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = "notif"; }, 4500);
+}
+
+// ── CONNEXION & CHARGEMENT DASHBOARD ──
 async function seConnecter() {
   password = document.getElementById("inputPassword").value;
   if (!password) return;
+  document.getElementById("msgLoginErreur").style.display = "none";
   afficherLoader(true);
   try {
-    const rep = await fetch(GAS_URL, {
-      method: "POST",
-      body: JSON.stringify({ action: "getAdminConfig", password })
-    });
-    const data = await rep.json();
-    if (data.error) {
+    const ok = await chargerDashboard();
+    if (!ok) {
       document.getElementById("msgLoginErreur").style.display = "block";
       afficherLoader(false);
       return;
     }
-    appartements = data.appartements;
     document.getElementById("loginPage").style.display = "none";
     document.getElementById("app").classList.add("visible");
-    construireInterface();
+    toutRendre();
   } catch(e) {
-    document.getElementById("msgLoginErreur").textContent = "Erreur de connexion";
+    document.getElementById("msgLoginErreur").textContent = "Erreur de connexion au serveur";
     document.getElementById("msgLoginErreur").style.display = "block";
   }
   afficherLoader(false);
 }
 
+async function chargerDashboard() {
+  const rep = await fetch(GAS_URL, {
+    method: "POST",
+    body: JSON.stringify({ action: "getAdminDashboard", password })
+  });
+  const data = await rep.json();
+  if (data.error) {
+    document.getElementById("msgLoginErreur").textContent = data.error;
+    return false;
+  }
+  appartements = data.appartements || [];
+  reservations = data.reservations || [];
+  blocages = data.blocages || [];
+  icalEventsByAppt = data.icalEventsByAppt || {};
+  return true;
+}
+
+async function rafraichirTout() {
+  afficherLoader(true);
+  try {
+    await fetch(GAS_URL, { method: "POST", body: JSON.stringify({ action: "viderCache", password }) });
+    const ok = await chargerDashboard();
+    if (ok) {
+      toutRendre();
+      afficherNotif("✅ Cache vidé et planning synchronisé.", "succes");
+    }
+  } catch(e) {
+    afficherNotif("❌ Impossible d'actualiser.", "erreur");
+  }
+  afficherLoader(false);
+}
+
 function seDeconnecter() {
-  password = ""; appartements = [];
+  password = ""; appartements = []; reservations = []; blocages = []; icalEventsByAppt = {};
   document.getElementById("loginPage").style.display = "flex";
   document.getElementById("app").classList.remove("visible");
   document.getElementById("inputPassword").value = "";
 }
 
-// ── INTERFACE ──
-function construireInterface() {
-  const tabs   = document.getElementById("tabs");
+function changerVue(nom) {
+  ["planning", "finances", "config"].forEach(v => {
+    document.getElementById("vue-" + v).classList.toggle("active", v === nom);
+    document.getElementById("nav-" + v).classList.toggle("active", v === nom);
+  });
+}
+
+function toutRendre() {
+  remplirSelectsDashboard();
+  rendrePlanning();
+  rendreProchaines();
+  rendreBlocagesListe();
+  rendreTarifsRapides();
+  rendreFinances();
+  construireInterfaceConfig();
+}
+
+// ============================================================
+//  VUE 1 : PLANNING CONSOLIDÉ & ACTIONS RAPIDES
+// ============================================================
+function decalerPlanning(delta) {
+  planningStart = new Date(planningStart.getFullYear(), planningStart.getMonth(), planningStart.getDate() + delta);
+  rendrePlanning();
+}
+function revenirAujourdhui() {
+  planningStart = new Date(); planningStart.setHours(0, 0, 0, 0);
+  rendrePlanning();
+}
+function changerDureePlanning(nb) {
+  planningDays = nb;
+  rendrePlanning();
+}
+
+function remplirSelectsDashboard() {
+  const selBlk = document.getElementById("blkAppt");
+  selBlk.innerHTML = appartements.map(a => `<option value="${echapper(a.id)}">${echapper(a.id)} — ${echapper(a.nom)}</option>`).join("");
+
+  const todayStr = fmtYMD(new Date());
+  const tom = new Date(); tom.setDate(tom.getDate() + 1);
+  if (!document.getElementById("blkDebut").value) document.getElementById("blkDebut").value = todayStr;
+  if (!document.getElementById("blkFin").value) document.getElementById("blkFin").value = fmtYMD(tom);
+
+  // Filtres finances
+  const selApptFin = document.getElementById("filtreApptFin");
+  const prevAppt = selApptFin.value;
+  selApptFin.innerHTML = `<option value="ALL">Tous les logements</option>` +
+    appartements.map(a => `<option value="${echapper(a.nom)}">${echapper(a.id)} — ${echapper(a.nom)}</option>`).join("");
+  if (prevAppt) selApptFin.value = prevAppt;
+
+  const selMois = document.getElementById("filtreMois");
+  const prevMois = selMois.value;
+  const moisSet = new Set();
+  const now = new Date();
+  for (let k = -2; k <= 3; k++) {
+    const d = new Date(now.getFullYear(), now.getMonth() + k, 1);
+    moisSet.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+  }
+  reservations.forEach(r => { if (r.dateArrivee) moisSet.add(r.dateArrivee.slice(0, 7)); });
+  const moisArr = Array.from(moisSet).sort().reverse();
+  const moisCourant = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  selMois.innerHTML = `<option value="ALL">Toute la période</option>` +
+    moisArr.map(m => `<option value="${m}">${m}</option>`).join("");
+  selMois.value = prevMois || moisCourant;
+}
+
+function collecterEvenementsAppt(appt) {
+  const resDirect = reservations.filter(r => r.apptNom === appt.nom);
+  const resIcal   = icalEventsByAppt[appt.id] || [];
+  const resBlk    = blocages.filter(b => normId(b.apptId) === normId(appt.id));
+  return { resDirect, resIcal, resBlk };
+}
+
+function rendrePlanning() {
+  document.getElementById("btnRange14").style.background = planningDays === 14 ? "var(--bleu)" : "";
+  document.getElementById("btnRange14").style.color = planningDays === 14 ? "#fff" : "";
+  document.getElementById("btnRange30").style.background = planningDays === 30 ? "var(--bleu)" : "";
+  document.getElementById("btnRange30").style.color = planningDays === 30 ? "#fff" : "";
+
+  const jours = [];
+  const joursSem = ["Di", "Lu", "Ma", "Me", "Je", "Ve", "Sa"];
+  const todayStr = fmtYMD(new Date());
+  for (let i = 0; i < planningDays; i++) {
+    const d = new Date(planningStart.getFullYear(), planningStart.getMonth(), planningStart.getDate() + i);
+    jours.push({
+      d, ymd: fmtYMD(d),
+      label: `${joursSem[d.getDay()]}<br>${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`,
+      wknd: d.getDay() === 0 || d.getDay() === 6,
+      today: fmtYMD(d) === todayStr
+    });
+  }
+
+  let html = `<table class="timeline"><thead><tr><th class="col-appt">Logement</th>`;
+  jours.forEach(j => {
+    const cls = j.today ? "today" : (j.wknd ? "wknd" : "");
+    html += `<th class="${cls}">${j.label}</th>`;
+  });
+  html += `</tr></thead><tbody>`;
+
+  appartements.forEach((appt, aIdx) => {
+    const { resDirect, resIcal, resBlk } = collecterEvenementsAppt(appt);
+    html += `<tr><td class="col-appt" title="${echapper(appt.nom)}">${echapper(appt.id)}</td>`;
+
+    jours.forEach(j => {
+      const ds = j.ymd;
+      const directOcc = resDirect.find(r => ds >= r.dateArrivee && ds < r.dateDepart);
+      const icalOcc   = resIcal.find(ev => ds >= ev.debut && ds < ev.fin);
+      const blkOcc    = resBlk.find(b => ds >= b.debut && ds < b.fin);
+
+      const aDepart   = resDirect.some(r => r.dateDepart === ds) || resIcal.some(ev => ev.fin === ds);
+      const aArrivee  = resDirect.some(r => r.dateArrivee === ds) || resIcal.some(ev => ev.debut === ds);
+      const estRotation = aDepart && aArrivee;
+      const estConflit  = directOcc && icalOcc;
+
+      let cls = "cell-jour cell-libre";
+      let txt = "·";
+      if (estConflit) { cls = "cell-jour cell-conflit"; txt = "⚠️"; }
+      else if (directOcc) { cls = "cell-jour cell-direct"; txt = directOcc.dateArrivee === ds ? "▶" : "●"; }
+      else if (blkOcc) { cls = "cell-jour cell-manuel"; txt = "🔒"; }
+      else if (icalOcc) { cls = "cell-jour cell-ical"; txt = icalOcc.debut === ds ? "▶" : "●"; }
+
+      const rotHtml = estRotation ? `<span class="badge-rot" title="Rotation : départ 10h + arrivée 15h">⚡</span>` : "";
+      html += `<td class="${cls}" onclick="afficherDetailCellule(${aIdx}, '${ds}')">${txt}${rotHtml}</td>`;
+    });
+    html += `</tr>`;
+  });
+
+  html += `</tbody></table>`;
+  document.getElementById("timelineWrap").innerHTML = html;
+}
+
+function afficherDetailCellule(aIdx, ds) {
+  const appt = appartements[aIdx];
+  if (!appt) return;
+  const { resDirect, resIcal, resBlk } = collecterEvenementsAppt(appt);
+  const directOcc = resDirect.find(r => ds >= r.dateArrivee && ds < r.dateDepart);
+  const icalOcc   = resIcal.find(ev => ds >= ev.debut && ds < ev.fin);
+  const blkOcc    = resBlk.find(b => ds >= b.debut && ds < b.fin);
+  const aDepart   = resDirect.some(r => r.dateDepart === ds) || resIcal.some(ev => ev.fin === ds);
+  const aArrivee  = resDirect.some(r => r.dateArrivee === ds) || resIcal.some(ev => ev.debut === ds);
+
+  const box = document.getElementById("detailBox");
+  let html = `<strong>${echapper(appt.id)}</strong> — ${fmtFR(ds)}`;
+  if (aDepart && aArrivee) html += ` <span class="pill rot">⚡ Rotation le même jour (10h / 15h)</span>`;
+  if (directOcc && icalOcc) html += ` <span class="pill" style="background:#fdecea;color:#c0392b;">⚠️ Conflit Direct / iCal !</span>`;
+  html += `<div style="margin-top:8px;">`;
+
+  if (directOcc) {
+    html += `<div><span class="pill direct">Direct</span> <strong>${echapper(directOcc.nomVoyageur)}</strong> · ${fmtFR(directOcc.dateArrivee)} → ${fmtFR(directOcc.dateDepart)} (${directOcc.nbNuits} nuit(s)) · <strong>${directOcc.total.toFixed(2)} €</strong><br>
+      📧 ${echapper(directOcc.emailVoyageur)} · 📞 ${echapper(directOcc.telephone || "—")} · 👥 ${directOcc.adultes} ad.${directOcc.mineurs ? ` + ${directOcc.mineurs} enf.` : ""}<br>
+      Options : Grasse mat. ${echapper(directOcc.optionGrasse)} · Animal ${echapper(directOcc.optionAnimal)} · Accès : ${echapper(directOcc.emailAccesEnvoye)}</div>`;
+  }
+  if (icalOcc) {
+    html += `<div style="margin-top:6px;"><span class="pill ical">iCal</span> <strong>${echapper(icalOcc.resume)}</strong> · ${fmtFR(icalOcc.debut)} → ${fmtFR(icalOcc.fin)}</div>`;
+  }
+  if (blkOcc) {
+    html += `<div style="margin-top:6px;"><span class="pill manuel">Blocage manuel</span> <strong>${echapper(blkOcc.motif)}</strong> · ${fmtFR(blkOcc.debut)} → ${fmtFR(blkOcc.fin)}</div>`;
+  }
+  if (!directOcc && !icalOcc && !blkOcc) {
+    html += `<div style="color:var(--gris-txt);">Créneau libre ce jour.</div>`;
+  }
+
+  html += `</div><div class="detail-actions">`;
+  if (directOcc) {
+    const rIdx = reservations.indexOf(directOcc);
+    html += `<button class="btn-sm" onclick="copierMessageAccueil(${aIdx}, ${rIdx})">📋 Copier message d'accueil</button>`;
+  } else if (icalOcc) {
+    html += `<button class="btn-sm" onclick="copierMessageAccueilIcal(${aIdx}, '${icalOcc.debut}', '${icalOcc.fin}')">📋 Copier message d'accueil (iCal)</button>`;
+  }
+  if (blkOcc) {
+    html += `<button class="btn-sm danger" onclick="supprimerBlocage('${echapper(blkOcc.id)}')">🗑️ Débloquer cette période</button>`;
+  }
+  if (!directOcc && !icalOcc && !blkOcc) {
+    const nextD = parseYMD(ds); nextD.setDate(nextD.getDate() + 1);
+    html += `<button class="btn-sm" onclick="preRemplirBlocage('${echapper(appt.id)}', '${ds}', '${fmtYMD(nextD)}')">🔒 Bloquer à partir du ${fmtFR(ds)}</button>`;
+  }
+  html += `<button class="btn-sm" onclick="document.getElementById('detailBox').classList.remove('visible')">Fermer</button></div>`;
+
+  box.innerHTML = html;
+  box.classList.add("visible");
+}
+
+function rendreProchaines() {
+  const container = document.getElementById("listeProchaines");
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const todayStr = fmtYMD(today);
+  const lim = new Date(today); lim.setDate(lim.getDate() + 14);
+  const limStr = fmtYMD(lim);
+
+  const items = [];
+  appartements.forEach((appt, aIdx) => {
+    const { resDirect, resIcal } = collecterEvenementsAppt(appt);
+    resDirect.forEach(r => {
+      if (r.dateArrivee >= todayStr && r.dateArrivee <= limStr) {
+        const rot = resDirect.some(o => o.dateDepart === r.dateArrivee) || resIcal.some(o => o.fin === r.dateArrivee);
+        items.push({ date: r.dateArrivee, type: "direct", appt, aIdx, resa: r, rot });
+      }
+    });
+    resIcal.forEach(ev => {
+      if (ev.debut >= todayStr && ev.debut <= limStr) {
+        const rot = resDirect.some(o => o.dateDepart === ev.debut) || resIcal.some(o => o.fin === ev.debut);
+        items.push({ date: ev.debut, type: "ical", appt, aIdx, ev, rot });
+      }
+    });
+  });
+
+  items.sort((a, b) => a.date.localeCompare(b.date));
+  if (items.length === 0) {
+    container.innerHTML = `<div style="color:var(--gris-txt);font-size:.86rem;">Aucune arrivée prévue dans les 14 prochains jours.</div>`;
+    return;
+  }
+
+  container.innerHTML = items.map(it => {
+    const rotBadge = it.rot ? ` <span class="pill rot">⚡ Rotation</span>` : "";
+    if (it.type === "direct") {
+      const rIdx = reservations.indexOf(it.resa);
+      return `<div class="event-row">
+        <div>
+          <strong>${fmtFR(it.date)}</strong> · <span class="pill direct">Direct</span>${rotBadge}
+          <strong>${echapper(it.appt.id)}</strong> — ${echapper(it.resa.nomVoyageur)} (${it.resa.nbNuits}n · ${it.resa.total.toFixed(0)} €)
+        </div>
+        <button class="btn-sm" onclick="copierMessageAccueil(${it.aIdx}, ${rIdx})">📋 Copier message d'accueil</button>
+      </div>`;
+    } else {
+      return `<div class="event-row">
+        <div>
+          <strong>${fmtFR(it.date)}</strong> · <span class="pill ical">iCal</span>${rotBadge}
+          <strong>${echapper(it.appt.id)}</strong> — ${echapper(it.ev.resume)} (${fmtFR(it.ev.debut)} → ${fmtFR(it.ev.fin)})
+        </div>
+        <button class="btn-sm" onclick="copierMessageAccueilIcal(${it.aIdx}, '${it.ev.debut}', '${it.ev.fin}')">📋 Copier message d'accueil</button>
+      </div>`;
+    }
+  }).join("");
+}
+
+function construireMessageAccueil(appt, vars) {
+  const modele = appt.emailAcces && appt.emailAcces.trim()
+    ? appt.emailAcces
+    : `Bonjour {nom},\n\nVoici vos informations d'arrivée pour {appartement} :\n- Arrivée : {arrivee} (dès 15h)\n- Départ : {depart} (jusqu'à 10h)\n\nÀ très bientôt,\nEscales-Baie-Armor`;
+  let txt = modele;
+  Object.entries(vars).forEach(([k, v]) => { txt = txt.split(k).join(v); });
+  return txt;
+}
+
+async function copierTexte(txt, label) {
+  try {
+    await navigator.clipboard.writeText(txt);
+    afficherNotif(`📋 ${label} copié dans le presse-papiers !`, "succes");
+  } catch(e) {
+    prompt("Copiez ce texte :", txt);
+  }
+}
+
+function copierMessageAccueil(aIdx, rIdx) {
+  const appt = appartements[aIdx];
+  const r = reservations[rIdx];
+  if (!appt || !r) return;
+  const txt = construireMessageAccueil(appt, {
+    "{nom}": r.nomVoyageur || "Cher voyageur",
+    "{appartement}": appt.nom,
+    "{arrivee}": fmtFR(r.dateArrivee),
+    "{depart}": fmtFR(r.dateDepart),
+    "{nuits}": String(r.nbNuits)
+  });
+  copierTexte(txt, `Message d'accueil (${r.nomVoyageur})`);
+}
+
+function copierMessageAccueilIcal(aIdx, debut, fin) {
+  const appt = appartements[aIdx];
+  if (!appt) return;
+  const d1 = parseYMD(debut), d2 = parseYMD(fin);
+  const nuits = (d1 && d2) ? Math.max(1, Math.round((d2 - d1) / 86400000)) : "";
+  const txt = construireMessageAccueil(appt, {
+    "{nom}": "Cher voyageur",
+    "{appartement}": appt.nom,
+    "{arrivee}": fmtFR(debut),
+    "{depart}": fmtFR(fin),
+    "{nuits}": String(nuits)
+  });
+  copierTexte(txt, `Message d'accueil (${appt.id})`);
+}
+
+// ── BLOCAGES MANUELS ──
+function toggleBlocageForm() {
+  document.getElementById("blockForm").classList.toggle("visible");
+}
+function preRemplirBlocage(apptId, debut, fin) {
+  document.getElementById("blkAppt").value = apptId;
+  document.getElementById("blkDebut").value = debut;
+  document.getElementById("blkFin").value = fin;
+  document.getElementById("blockForm").classList.add("visible");
+  document.getElementById("blockForm").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+async function enregistrerBlocage() {
+  const apptId = document.getElementById("blkAppt").value;
+  const debut  = document.getElementById("blkDebut").value;
+  const fin    = document.getElementById("blkFin").value;
+  const motif  = document.getElementById("blkMotif").value.trim() || "Blocage manuel";
+  if (!apptId || !debut || !fin || fin <= debut) {
+    afficherNotif("⚠️ Choisissez une date de fin postérieure à la date de début.", "erreur");
+    return;
+  }
+  afficherLoader(true);
+  try {
+    const rep = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "saveBlocage", password, apptId, debut, fin, motif })
+    });
+    const res = await rep.json();
+    if (res.success) {
+      blocages.push(res.blocage);
+      document.getElementById("blkMotif").value = "";
+      document.getElementById("blockForm").classList.remove("visible");
+      rendrePlanning();
+      rendreBlocagesListe();
+      afficherNotif("✅ Dates bloquées (site et flux iCal mis à jour immédiatement).", "succes");
+    } else {
+      afficherNotif("❌ " + (res.error || "Erreur"), "erreur");
+    }
+  } catch(e) {
+    afficherNotif("❌ Erreur réseau lors du blocage.", "erreur");
+  }
+  afficherLoader(false);
+}
+
+async function supprimerBlocage(blocageId) {
+  if (!confirm("Débloquer ces dates ?")) return;
+  afficherLoader(true);
+  try {
+    const rep = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "deleteBlocage", password, blocageId })
+    });
+    const res = await rep.json();
+    if (res.success) {
+      blocages = blocages.filter(b => b.id !== blocageId);
+      document.getElementById("detailBox").classList.remove("visible");
+      rendrePlanning();
+      rendreBlocagesListe();
+      afficherNotif("✅ Blocage supprimé et disponibilités réouvertes.", "succes");
+    } else {
+      afficherNotif("❌ " + (res.error || "Erreur"), "erreur");
+    }
+  } catch(e) {
+    afficherNotif("❌ Erreur réseau.", "erreur");
+  }
+  afficherLoader(false);
+}
+
+function rendreBlocagesListe() {
+  const container = document.getElementById("listeBlocages");
+  const sorted = [...blocages].sort((a, b) => a.debut.localeCompare(b.debut));
+  if (sorted.length === 0) {
+    container.innerHTML = `<div style="color:var(--gris-txt);font-size:.86rem;">Aucun blocage manuel enregistré.</div>`;
+    return;
+  }
+  container.innerHTML = sorted.map(b => `
+    <div class="event-row">
+      <div>
+        <span class="pill manuel">${echapper(b.apptId)}</span>
+        <strong>${fmtFR(b.debut)} → ${fmtFR(b.fin)}</strong> — ${echapper(b.motif)}
+      </div>
+      <button class="btn-sm danger" onclick="supprimerBlocage('${echapper(b.id)}')">🗑️ Débloquer</button>
+    </div>
+  `).join("");
+}
+
+// ============================================================
+//  VUE 2 : TARIFS RAPIDES & FINANCES
+// ============================================================
+function rendreTarifsRapides() {
+  const tbody = document.getElementById("tbodyTarifs");
+  tbody.innerHTML = appartements.map((a, i) => `
+    <tr>
+      <td><strong>${echapper(a.id)}</strong><br><small style="color:var(--gris-txt)">${echapper(a.nom)}</small></td>
+      <td><input type="number" id="rt-prix-${i}" value="${a.prixNuit}" min="1" max="9999"></td>
+      <td><input type="number" id="rt-pj-${i}" value="${a.promoJours || 0}" min="0" max="60"></td>
+      <td><input type="number" id="rt-pp-${i}" value="${a.promoPct || 0}" min="0" max="80"></td>
+      <td>
+        <strong>${a.prixAppel ?? a.prixNuit} €</strong>
+        ${a.promoActive ? `<span class="pill promo">⚡ -${a.promoPct}%</span>` : ""}
+      </td>
+    </tr>
+  `).join("");
+}
+
+async function sauvegarderTarifsRapides() {
+  const btn = document.getElementById("btnSaveTarifs");
+  btn.disabled = true; btn.textContent = "⏳ Sauvegarde…";
+  afficherLoader(true);
+
+  const maj = appartements.map((a, i) => ({
+    ...a,
+    prixNuit:   parseFloat(document.getElementById(`rt-prix-${i}`).value) || a.prixNuit,
+    promoJours: parseInt(document.getElementById(`rt-pj-${i}`).value) || 0,
+    promoPct:   parseInt(document.getElementById(`rt-pp-${i}`).value) || 0
+  }));
+
+  try {
+    const rep = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "saveAdminConfig", password, appartements: maj })
+    });
+    const res = await rep.json();
+    if (res.success) {
+      await chargerDashboard();
+      toutRendre();
+      afficherNotif("✅ Tarifs et promos mis à jour en direct !", "succes");
+    } else {
+      afficherNotif("❌ " + (res.error || "Erreur"), "erreur");
+    }
+  } catch(e) {
+    afficherNotif("❌ Erreur de connexion.", "erreur");
+  }
+  btn.disabled = false; btn.textContent = "💾 Enregistrer les tarifs";
+  afficherLoader(false);
+}
+
+function rendreFinances() {
+  const mois = document.getElementById("filtreMois").value;
+  const apptNom = document.getElementById("filtreApptFin").value;
+
+  const filtrees = reservations.filter(r => {
+    if (mois !== "ALL" && (!r.dateArrivee || !r.dateArrivee.startsWith(mois))) return false;
+    if (apptNom !== "ALL" && r.apptNom !== apptNom) return false;
+    return true;
+  });
+
+  let brut = 0, taxe = 0, fraisStripe = 0, nuitsDirect = 0;
+  filtrees.forEach(r => {
+    brut += r.total;
+    taxe += r.taxeSejour;
+    fraisStripe += (r.total * 0.015) + 0.25;
+    nuitsDirect += r.nbNuits;
+  });
+  const netEstime = Math.max(0, brut - taxe - fraisStripe);
+  const ecoAirbnb = brut * 0.15;
+
+  // Taux d'occupation (direct + iCal) sur le mois sélectionné
+  let occTxt = "—", occSub = "Sélectionnez un mois";
+  if (mois !== "ALL") {
+    const [yr, mo] = mois.split("-").map(Number);
+    const nbJoursMois = new Date(yr, mo, 0).getDate();
+    const apptsCibles = apptNom === "ALL" ? appartements : appartements.filter(a => a.nom === apptNom);
+    const capaciteNuits = apptsCibles.length * nbJoursMois;
+    let nuitsOcc = 0;
+    apptsCibles.forEach(a => {
+      const { resDirect, resIcal } = collecterEvenementsAppt(a);
+      for (let d = 1; d <= nbJoursMois; d++) {
+        const ds = `${yr}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        if (resDirect.some(r => ds >= r.dateArrivee && ds < r.dateDepart) || resIcal.some(ev => ds >= ev.debut && ds < ev.fin)) {
+          nuitsOcc++;
+        }
+      }
+    });
+    const pct = capaciteNuits > 0 ? Math.round((nuitsOcc / capaciteNuits) * 100) : 0;
+    occTxt = `${pct} %`;
+    occSub = `${nuitsOcc} / ${capaciteNuits} nuits (direct+iCal)`;
+  }
+
+  document.getElementById("kpiGrid").innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Brut encaissé TTC</div>
+      <div class="kpi-val">${brut.toFixed(2)} €</div>
+      <div class="kpi-sub">${filtrees.length} résa · ${nuitsDirect} nuit(s)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Taxe de séjour</div>
+      <div class="kpi-val">${taxe.toFixed(2)} €</div>
+      <div class="kpi-sub">À reverser commune</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Frais Stripe (est.)</div>
+      <div class="kpi-val">${fraisStripe.toFixed(2)} €</div>
+      <div class="kpi-sub">1,5 % + 0,25 € / résa</div>
+    </div>
+    <div class="kpi-card highlight">
+      <div class="kpi-label">Net estimé</div>
+      <div class="kpi-val">${netEstime.toFixed(2)} €</div>
+      <div class="kpi-sub">~${ecoAirbnb.toFixed(0)} € éco. vs Airbnb</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Occupation</div>
+      <div class="kpi-val">${occTxt}</div>
+      <div class="kpi-sub">${occSub}</div>
+    </div>
+  `;
+
+  const tbody = document.getElementById("tbodyResas");
+  if (filtrees.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--gris-txt);padding:18px;">Aucune réservation directe sur cette période.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = [...filtrees].reverse().map(r => {
+    const netLigne = Math.max(0, r.total - r.taxeSejour - (r.total * 0.015 + 0.25));
+    const aIdx = appartements.findIndex(a => a.nom === r.apptNom);
+    const rIdx = reservations.indexOf(r);
+    return `<tr>
+      <td>${fmtFR(r.dateArrivee)} → ${fmtFR(r.dateDepart)}</td>
+      <td><strong>${echapper(aIdx >= 0 ? appartements[aIdx].id : r.apptNom)}</strong></td>
+      <td>${echapper(r.nomVoyageur)}<br><small style="color:var(--gris-txt)">${echapper(r.telephone || r.emailVoyageur)}</small></td>
+      <td>${r.nbNuits}</td>
+      <td><strong>${r.total.toFixed(2)} €</strong></td>
+      <td style="color:var(--vert);font-weight:600;">${netLigne.toFixed(2)} €</td>
+      <td>${aIdx >= 0 ? `<button class="btn-sm" onclick="copierMessageAccueil(${aIdx}, ${rIdx})">📋 Accès</button>` : "—"}</td>
+    </tr>`;
+  }).join("");
+}
+
+// ============================================================
+//  VUE 3 : CONFIGURATION DES LOGEMENTS (BUG SAISONS CORRIGÉ)
+// ============================================================
+function parseDescSafe(desc) {
+  try { return desc ? JSON.parse(desc) : {}; } catch(e) { return {}; }
+}
+
+function construireInterfaceConfig() {
+  const tabs = document.getElementById("tabs");
   const panels = document.getElementById("panels");
   tabs.innerHTML = ""; panels.innerHTML = "";
 
   appartements.forEach((a, i) => {
-    // Tab
+    const dObj = parseDescSafe(a.description);
     const tab = document.createElement("button");
-    tab.className = "tab" + (i === 0 ? " active" : "");
+    tab.className = "tab" + (i === ongletConfigActif ? " active" : "");
     tab.textContent = a.id;
-    tab.onclick = () => changerOnglet(i);
+    tab.onclick = () => changerOngletConfig(i);
     tabs.appendChild(tab);
 
-    // Panel
     const panel = document.createElement("div");
-    panel.className = "panel" + (i === 0 ? " active" : "");
+    panel.className = "panel" + (i === ongletConfigActif ? " active" : "");
     panel.id = `panel-${i}`;
     panel.innerHTML = `
       <p class="section-label">Informations générales</p>
       <div class="form-groupe">
         <label>Identifiant interne <span class="optionnel">(utilisé dans les widgets HTML)</span></label>
-        <input type="text" id="id-${i}" value="${echapper(a.id)}" placeholder="ex: Fardel, StMalo...">
-        <div class="aide">⚠️ Si vous modifiez cet identifiant, pensez à mettre à jour les widgets HTML correspondants (ligne APPT_ID).</div>
+        <input type="text" id="id-${i}" value="${echapper(a.id)}">
       </div>
       <div class="form-row">
         <div class="form-groupe">
           <label>Nom affiché</label>
-          <input type="text" id="nom-${i}" value="${echapper(a.nom)}" oninput="majTab(${i})">
+          <input type="text" id="nom-${i}" value="${echapper(a.nom)}">
         </div>
         <div class="form-groupe">
           <label>Prix par nuit (€)</label>
-          <input type="number" id="prix-${i}" value="${a.prixNuit}" min="1" max="9999" oninput="majPrix(${i})">
-          <div class="prix-preview">Nuit : <strong id="prixAffiche-${i}">${a.prixNuit} €</strong></div>
+          <input type="number" id="prix-${i}" value="${a.prixNuit}" min="1" max="9999" oninput="majSaisonPreview(${i})">
         </div>
       </div>
       <div class="form-row">
         <div class="form-groupe">
-          <label>Montant de la caution (€) <span class="optionnel">Swikly</span></label>
-          <input type="number" id="caution-${i}" value="${a.cautionMontant || 300}" min="0" max="9999" oninput="majCaution(${i})">
-          <div class="prix-preview">Caution : <strong id="cautionAffiche-${i}">${a.cautionMontant || 300} €</strong></div>
+          <label>Caution Swikly (€)</label>
+          <input type="number" id="caution-${i}" value="${a.cautionMontant || 300}" min="0" max="9999">
         </div>
         <div class="form-groupe">
-          <label>Lien Swikly <span class="optionnel">(permalien caution)</span></label>
-          <input type="url" id="swiklyUrl-${i}" value="${echapper(a.swiklyUrl || 'https://v2.swik.link/yy31DDO')}" placeholder="https://v2.swik.link/...">
+          <label>Lien Swikly</label>
+          <input type="url" id="swiklyUrl-${i}" value="${echapper(a.swiklyUrl || 'https://v2.swik.link/yy31DDO')}">
         </div>
       </div>
 
-      <p class="section-label">📅 Tarification saisonnière <span style="font-size:.78rem;font-family:'DM Sans',sans-serif;font-weight:400;color:var(--gris-txt);">— le prix de base reste inchangé</span></p>
-      <div class="aide" style="margin-bottom:12px;">Définissez des périodes avec une variation de prix en %. Le prix affiché aux voyageurs sera automatiquement ajusté.</div>
+      <p class="section-label">📅 Tarification saisonnière</p>
       <div id="saisons-${i}"></div>
-      <button class="btn-add-saison" onclick="ajouterSaison(${i})">➕ Ajouter une période</button>
-      <div class="saison-preview" id="saisonPreview-${i}"></div>
+      <button type="button" class="btn-sm" onclick="ajouterSaison(${i})">➕ Ajouter une période</button>
+      <div class="aide" id="saisonPreview-${i}"></div>
 
-      <p class="section-label">⚡ Promo dernière minute <span style="font-size:.78rem;font-family:'DM Sans',sans-serif;font-weight:400;color:var(--gris-txt);">— appliquée uniquement sur les nuits libres à court terme</span></p>
+      <p class="section-label">⚡ Promo dernière minute</p>
       <div class="form-row">
         <div class="form-groupe">
           <label>Fenêtre (nb de jours avant arrivée)</label>
-          <input type="number" id="promoJours-${i}" value="${a.promoJours || 0}" min="0" max="60" placeholder="ex: 7">
-          <div class="aide">0 = désactivée. Ex. 7 = s'applique aux 7 prochaines nuits libres.</div>
+          <input type="number" id="promoJours-${i}" value="${a.promoJours || 0}" min="0" max="60">
         </div>
         <div class="form-groupe">
           <label>Réduction (%)</label>
-          <input type="number" id="promoPct-${i}" value="${a.promoPct || 0}" min="0" max="80" placeholder="ex: 15">
-          <div class="aide">Pourcentage de remise appliqué automatiquement.</div>
+          <input type="number" id="promoPct-${i}" value="${a.promoPct || 0}" min="0" max="80">
         </div>
       </div>
 
+      <p class="section-label">🔄 Synchronisation iCal</p>
       <div class="form-groupe">
-        <label>Lien iCal Airbnb <span class="optionnel">(synchronisation calendrier)</span></label>
+        <label>Lien iCal Airbnb / Booking <span class="optionnel">(import des disponibilités)</span></label>
         <input type="url" id="ical-${i}" value="${echapper(a.ical || '')}" placeholder="https://www.airbnb.fr/calendar/ical/...">
-        <div class="aide">Airbnb → Calendrier → Exporter le calendrier → Copier le lien</div>
+      </div>
+      <div class="form-groupe">
+        <label>Votre lien iCal permanent <span class="optionnel">(à importer dans Airbnb — inclut direct + blocages manuels)</span></label>
+        <div class="ical-copy-row">
+          <input type="text" readonly value="${echapper(a.icalUrl || '')}" id="icalExport-${i}">
+          <button type="button" class="btn-sm" onclick="copierTexte(document.getElementById('icalExport-${i}').value, 'Lien iCal permanent')">📋 Copier</button>
+        </div>
       </div>
 
-      <p class="section-label">Paiement Stripe</p>
-      <div class="form-groupe">
-        <label>Clé publique Stripe <span class="optionnel">(pk_live_... ou pk_test_...)</span></label>
-        <input type="text" id="stripePub-${i}" value="${echapper(a.stripePub || '')}" placeholder="pk_live_...">
-        <div class="aide">Stripe → Développeurs → Clés API → Clé publique</div>
-      </div>
-      <div class="form-groupe">
-        <label>Clé secrète Stripe <span class="optionnel">(sk_live_... ou sk_test_...)</span></label>
-        <input type="password" id="stripeSecret-${i}" value="${echapper(a.stripeSecret || '')}" placeholder="sk_live_...">
-        <div class="aide">⚠️ Ne partagez jamais cette clé. Elle est chiffrée côté serveur.</div>
-      </div>
-
-      <p class="section-label">Description affichée aux voyageurs</p>
-      <div class="form-groupe">
-        <label>Accroche <span class="optionnel">(titre en gras dans l'aperçu)</span></label>
-        <input type="text" id="accroche-${i}" value="${echapper(a.description ? JSON.parse(a.description || '{}').accroche || '' : '')}" placeholder="ex: ⭐️ Studio Cosy au cœur de Saint-Brieuc">
-      </div>
-      <div class="form-groupe">
-        <label>Points forts <span class="optionnel">(1 par ligne, commencer par ✅)</span></label>
-        <textarea id="points-${i}" rows="5" placeholder="✅ PROPRETÉ : Logement impeccable&#10;✅ WIFI : Fibre très haut débit&#10;✅ EMPLACEMENT : Centre-ville">${echapper(a.description ? JSON.parse(a.description || '{}').points || '' : '')}</textarea>
-      </div>
-      <div class="form-groupe">
-        <label>Description complète <span class="optionnel">(texte de la modale "Lire la suite")</span></label>
-        <textarea id="descComplete-${i}" rows="10" placeholder="Décrivez votre logement en détail : équipements, accès, parking, adresses de quartier...">${echapper(a.description ? JSON.parse(a.description || '{}').descComplete || '' : '')}</textarea>
-      </div>
-      <button class="btn-delete" onclick="supprimerAppartement(${i})">🗑️ Supprimer cet appartement</button>
-
-      <p class="section-label">✉️ Email de confirmation <span style="font-size:.78rem;font-family:'DM Sans',sans-serif;font-weight:400;color:var(--gris-txt);">— envoyé au voyageur après paiement</span></p>
-      <div class="aide" style="margin-bottom:12px;">Variables disponibles : <code>{nom}</code> <code>{appartement}</code> <code>{arrivee}</code> <code>{depart}</code> <code>{nuits}</code> <code>{total}</code> <code>{ref}</code><br>Si vide, le template par défaut est utilisé.</div>
-      <div class="form-groupe">
-        <label>Objet de l'email</label>
-        <input type="text" id="emailConfirmationObjet-${i}" value="${echapper(a.emailConfirmationObjet || '')}" placeholder="ex : ✅ Votre réservation est confirmée — {appartement}">
-      </div>
-      <div class="form-groupe">
-        <label>Corps de l'email</label>
-        <textarea id="emailConfirmationCorps-${i}" rows="8" placeholder="Bonjour {nom},\n\nVotre réservation pour {appartement} est confirmée !\n\nArrivée : {arrivee}\nDépart : {depart}\n...">${echapper(a.emailConfirmationCorps || '')}</textarea>
+      <p class="section-label">💳 Paiement Stripe</p>
+      <div class="form-row">
+        <div class="form-groupe">
+          <label>Clé publique Stripe (pk_...)</label>
+          <input type="text" id="stripePub-${i}" value="${echapper(a.stripePub || '')}">
+        </div>
+        <div class="form-groupe">
+          <label>Clé secrète Stripe (sk_...)</label>
+          <input type="password" id="stripeSecret-${i}" value="${echapper(a.stripeSecret || '')}">
+        </div>
       </div>
 
-      <p class="section-label">🔑 Email d'accès <span style="font-size:.78rem;font-family:'DM Sans',sans-serif;font-weight:400;color:var(--gris-txt);">— envoyé automatiquement le matin du jour d'arrivée à 8h</span></p>
-      <div class="aide" style="margin-bottom:12px;">
-        Mêmes variables disponibles. Incluez ici les codes d'accès, instructions d'entrée, wifi, parking, etc.<br>
-        <span style="color:#c9a84c;font-weight:500;">ℹ️ Un avertissement Swikly est ajouté automatiquement en haut de cet email</span> — le voyageur sera informé que ses codes ne sont valides que si la caution a été déposée.
+      <p class="section-label">📝 Description</p>
+      <div class="form-groupe">
+        <label>Accroche</label>
+        <input type="text" id="accroche-${i}" value="${echapper(dObj.accroche || '')}">
       </div>
       <div class="form-groupe">
-        <label>Objet de l'email</label>
-        <input type="text" id="emailAccesObjet-${i}" value="${echapper(a.emailAccesObjet || '')}" placeholder="ex : 🔑 Vos informations d'accès — {appartement}">
+        <label>Points forts</label>
+        <textarea id="points-${i}" rows="4">${echapper(dObj.points || '')}</textarea>
       </div>
       <div class="form-groupe">
-        <label>Corps de l'email</label>
-        <textarea id="emailAcces-${i}" rows="10" placeholder="Bonjour {nom},\n\nVoici vos informations d'accès pour {appartement} :\n\n🔑 Code boîte à clé : XXXX\n📍 Adresse : ...\n📶 Wifi : ...\n...">${echapper(a.emailAcces || '')}</textarea>
+        <label>Description complète</label>
+        <textarea id="descComplete-${i}" rows="6">${echapper(dObj.descComplete || '')}</textarea>
       </div>
+
+      <p class="section-label">✉️ Email de confirmation</p>
+      <div class="aide" style="margin-bottom:8px;">Variables : <code>{nom}</code> <code>{appartement}</code> <code>{arrivee}</code> <code>{depart}</code> <code>{nuits}</code> <code>{total}</code> <code>{ref}</code></div>
+      <div class="form-groupe">
+        <label>Objet</label>
+        <input type="text" id="emailConfirmationObjet-${i}" value="${echapper(a.emailConfirmationObjet || '')}">
+      </div>
+      <div class="form-groupe">
+        <label>Corps</label>
+        <textarea id="emailConfirmationCorps-${i}" rows="6">${echapper(a.emailConfirmationCorps || '')}</textarea>
+      </div>
+
+      <p class="section-label">🔑 Email / Message d'accès <span class="optionnel">(utilisé aussi par le bouton Copier du Planning)</span></p>
+      <div class="form-groupe">
+        <label>Objet</label>
+        <input type="text" id="emailAccesObjet-${i}" value="${echapper(a.emailAccesObjet || '')}">
+      </div>
+      <div class="form-groupe">
+        <label>Corps</label>
+        <textarea id="emailAcces-${i}" rows="8">${echapper(a.emailAcces || '')}</textarea>
+      </div>
+
+      <button type="button" class="btn-sm danger" onclick="supprimerAppartement(${i})">🗑️ Supprimer cet appartement</button>
     `;
     panels.appendChild(panel);
-
-    // Rendu des saisons existantes
-    const saisons = a.saisons || [];
-    saisons.forEach((s, j) => ajouterSaisonLigne(i, j, s));
+    (a.saisons || []).forEach(s => ajouterSaisonLigne(i, s));
+    majSaisonPreview(i);
   });
 }
 
-// ── SAISONS ──
-function ajouterSaison(apptIndex) {
-  const container = document.getElementById(`saisons-${apptIndex}`);
-  const j = container.children.length;
-  ajouterSaisonLigne(apptIndex, j, {});
+function changerOngletConfig(i) {
+  ongletConfigActif = i;
+  document.querySelectorAll(".tab").forEach((t, j) => t.classList.toggle("active", j === i));
+  document.querySelectorAll(".panel").forEach((p, j) => p.classList.toggle("active", j === i));
 }
 
-function ajouterSaisonLigne(apptIndex, saisonIndex, saison) {
+function ajouterSaison(apptIndex) {
+  ajouterSaisonLigne(apptIndex, {});
+}
+
+function ajouterSaisonLigne(apptIndex, saison) {
   const container = document.getElementById(`saisons-${apptIndex}`);
   const div = document.createElement("div");
   div.className = "saison-ligne";
-  div.id = `saison-${apptIndex}-${saisonIndex}`;
   div.innerHTML = `
     <div>
       <label>Nom</label>
-      <input type="text" id="snom-${apptIndex}-${saisonIndex}" value="${echapper(saison.nom || '')}" placeholder="ex: Été 2026" oninput="majSaisonPreview(${apptIndex})">
+      <input type="text" class="snom" value="${echapper(saison.nom || '')}" placeholder="ex: Été" oninput="majSaisonPreview(${apptIndex})">
     </div>
     <div>
-      <label>Date début</label>
-      <input type="date" id="sdebut-${apptIndex}-${saisonIndex}" value="${saison.debut || ''}" oninput="majSaisonPreview(${apptIndex})">
+      <label>Début</label>
+      <input type="date" class="sdebut" value="${saison.debut || ''}" oninput="majSaisonPreview(${apptIndex})">
     </div>
     <div>
-      <label>Date fin</label>
-      <input type="date" id="sfin-${apptIndex}-${saisonIndex}" value="${saison.fin || ''}" oninput="majSaisonPreview(${apptIndex})">
+      <label>Fin</label>
+      <input type="date" class="sfin" value="${saison.fin || ''}" oninput="majSaisonPreview(${apptIndex})">
     </div>
     <div>
-      <label>Variation</label>
-      <select id="stype-${apptIndex}-${saisonIndex}" onchange="majSaisonPreview(${apptIndex})">
-        <option value="hausse" ${saison.type === 'hausse' ? 'selected' : ''}>📈 Hausse %</option>
-        <option value="baisse" ${saison.type === 'baisse' ? 'selected' : ''}>📉 Baisse %</option>
+      <label>Variation %</label>
+      <select class="stype" onchange="majSaisonPreview(${apptIndex})">
+        <option value="hausse" ${saison.type === 'hausse' ? 'selected' : ''}>📈 Hausse</option>
+        <option value="baisse" ${saison.type === 'baisse' ? 'selected' : ''}>📉 Baisse</option>
       </select>
-      <input type="number" id="spct-${apptIndex}-${saisonIndex}" value="${saison.pct || ''}" min="1" max="100" placeholder="ex: 20" oninput="majSaisonPreview(${apptIndex})" style="margin-top:6px;">
+      <input type="number" class="spct" value="${saison.pct || ''}" min="1" max="100" placeholder="20" oninput="majSaisonPreview(${apptIndex})" style="margin-top:4px;">
     </div>
-    <button class="btn-del-saison" onclick="supprimerSaison(${apptIndex}, ${saisonIndex})" title="Supprimer">✕</button>
+    <button type="button" class="btn-del-saison" onclick="this.parentElement.remove();majSaisonPreview(${apptIndex});" title="Supprimer">✕</button>
   `;
   container.appendChild(div);
-  majSaisonPreview(apptIndex);
-}
-
-function supprimerSaison(apptIndex, saisonIndex) {
-  const el = document.getElementById(`saison-${apptIndex}-${saisonIndex}`);
-  if (el) el.remove();
-  majSaisonPreview(apptIndex);
-}
-
-function majSaisonPreview(apptIndex) {
-  const prixBase = parseFloat(document.getElementById(`prix-${apptIndex}`)?.value) || 0;
-  const container = document.getElementById(`saisons-${apptIndex}`);
-  const preview = document.getElementById(`saisonPreview-${apptIndex}`);
-  if (!container || !preview) return;
-
-  const lignes = container.querySelectorAll(".saison-ligne");
-  let html = "";
-  lignes.forEach((ligne, j) => {
-    const nom   = document.getElementById(`snom-${apptIndex}-${j}`)?.value;
-    const debut = document.getElementById(`sdebut-${apptIndex}-${j}`)?.value;
-    const fin   = document.getElementById(`sfin-${apptIndex}-${j}`)?.value;
-    const type  = document.getElementById(`stype-${apptIndex}-${j}`)?.value;
-    const pct   = parseFloat(document.getElementById(`spct-${apptIndex}-${j}`)?.value) || 0;
-    if (!debut || !fin || !pct) return;
-    const prix = type === "hausse"
-      ? prixBase * (1 + pct/100)
-      : prixBase * (1 - pct/100);
-    const signe = type === "hausse" ? `+${pct}%` : `-${pct}%`;
-    html += `<div>${nom || "Période"} (${debut} → ${fin}) : <strong>${prix.toFixed(0)} €/nuit</strong> (${signe})</div>`;
-  });
-  preview.innerHTML = html;
 }
 
 function lireSaisons(apptIndex) {
   const container = document.getElementById(`saisons-${apptIndex}`);
   if (!container) return [];
-  const lignes = container.querySelectorAll(".saison-ligne");
   const result = [];
-  lignes.forEach((ligne, j) => {
-    const nom   = document.getElementById(`snom-${apptIndex}-${j}`)?.value?.trim();
-    const debut = document.getElementById(`sdebut-${apptIndex}-${j}`)?.value;
-    const fin   = document.getElementById(`sfin-${apptIndex}-${j}`)?.value;
-    const type  = document.getElementById(`stype-${apptIndex}-${j}`)?.value;
-    const pct   = parseFloat(document.getElementById(`spct-${apptIndex}-${j}`)?.value) || 0;
+  container.querySelectorAll(".saison-ligne").forEach(ligne => {
+    const nom   = ligne.querySelector(".snom")?.value?.trim() || "";
+    const debut = ligne.querySelector(".sdebut")?.value || "";
+    const fin   = ligne.querySelector(".sfin")?.value || "";
+    const type  = ligne.querySelector(".stype")?.value || "hausse";
+    const pct   = parseFloat(ligne.querySelector(".spct")?.value) || 0;
     if (debut && fin && pct) result.push({ nom, debut, fin, type, pct });
   });
   return result;
 }
 
-function changerOnglet(i) {
-  ongletActif = i;
-  document.querySelectorAll(".tab").forEach((t, j) => t.classList.toggle("active", j === i));
-  document.querySelectorAll(".panel").forEach((p, j) => p.classList.toggle("active", j === i));
+function majSaisonPreview(apptIndex) {
+  const prixBase = parseFloat(document.getElementById(`prix-${apptIndex}`)?.value) || 0;
+  const preview = document.getElementById(`saisonPreview-${apptIndex}`);
+  if (!preview) return;
+  const saisons = lireSaisons(apptIndex);
+  preview.innerHTML = saisons.map(s => {
+    const p = Math.round(prixBase * (s.type === "hausse" ? 1 + s.pct / 100 : 1 - s.pct / 100));
+    const signe = s.type === "hausse" ? `+${s.pct}%` : `-${s.pct}%`;
+    return `<div>${echapper(s.nom || "Période")} (${s.debut} → ${s.fin}) : <strong>${p} €/nuit</strong> (${signe})</div>`;
+  }).join("");
 }
 
-function majTab(i) {
-  document.querySelectorAll(".tab")[i].textContent = document.getElementById(`nom-${i}`).value || appartements[i].id;
-}
-
-function majCaution(i) {
-  const v = document.getElementById(`caution-${i}`).value;
-  document.getElementById(`cautionAffiche-${i}`).textContent = v + " €";
-}
-
-function majPrix(i) {
-  const v = document.getElementById(`prix-${i}`).value;
-  document.getElementById(`prixAffiche-${i}`).textContent = v + " €";
-}
-
-// ── AJOUTER UN APPARTEMENT ──
 function ajouterAppartement() {
-  const id = prompt("Identifiant interne du nouvel appartement\n(ex: Fardel2, StMalo, etc.)");
+  const id = prompt("Identifiant interne du nouvel appartement (ex: Fardel2, StMalo) :");
   if (!id || !id.trim()) return;
-  if (appartements.find(a => a.id === id.trim())) {
+  if (appartements.find(a => normId(a.id) === normId(id))) {
     alert("Cet identifiant existe déjà !");
     return;
   }
-  appartements.push({
-    id:          id.trim(),
-    nom:         "Nouvel appartement",
-    prixNuit:    55,
-    ical:        "",
-    description: ""
-  });
-  construireInterface();
-  // Active le dernier onglet
-  changerOnglet(appartements.length - 1);
-  afficherNotif(`✅ Appartement "${id.trim()}" ajouté — pensez à sauvegarder !`, "succes");
+  appartements.push({ id: id.trim(), nom: "Nouvel appartement", prixNuit: 55, ical: "", description: "", saisons: [] });
+  ongletConfigActif = appartements.length - 1;
+  construireInterfaceConfig();
+  afficherNotif(`✅ "${id.trim()}" ajouté — pensez à sauvegarder !`, "succes");
 }
 
-// ── SUPPRIMER UN APPARTEMENT ──
 function supprimerAppartement(i) {
   const nom = appartements[i].nom;
-  if (!confirm(`Supprimer "${nom}" ?\n\nCette action sera effective après sauvegarde.`)) return;
+  if (!confirm(`Supprimer "${nom}" ?\nCette action sera effective après sauvegarde.`)) return;
   appartements.splice(i, 1);
-  construireInterface();
-  changerOnglet(Math.min(i, appartements.length - 1));
+  ongletConfigActif = Math.max(0, Math.min(i, appartements.length - 1));
+  construireInterfaceConfig();
   afficherNotif(`🗑️ "${nom}" supprimé — pensez à sauvegarder !`, "succes");
 }
 
-// ── SAUVEGARDE ──
 async function sauvegarder() {
   const btn = document.getElementById("btnSave");
   btn.disabled = true; btn.textContent = "⏳ Sauvegarde…";
@@ -668,10 +1410,9 @@ async function sauvegarder() {
     });
     const result = await rep.json();
     if (result.success) {
-      afficherNotif("✅ Modifications sauvegardées avec succès !", "succes");
-      appartements = data;
-      construireInterface();
-      changerOnglet(ongletActif);
+      await chargerDashboard();
+      toutRendre();
+      afficherNotif("✅ Configuration sauvegardée et cache actualisé !", "succes");
     } else {
       afficherNotif("❌ Erreur : " + (result.error || "Inconnue"), "erreur");
     }
@@ -681,41 +1422,6 @@ async function sauvegarder() {
 
   btn.disabled = false; btn.textContent = "💾 Sauvegarder";
   afficherLoader(false);
-}
-
-async function viderCache() {
-  afficherLoader(true);
-  try {
-    const rep = await fetch(GAS_URL, {
-      method: "POST",
-      body: JSON.stringify({ action: "viderCache", password })
-    });
-    const result = await rep.json();
-    if (result.success) {
-      afficherNotif("✅ Cache vidé (iCal et tarifs seront rafraîchis immédiatement).", "succes");
-    } else {
-      afficherNotif("❌ Erreur : " + (result.error || "Inconnue"), "erreur");
-    }
-  } catch(e) {
-    afficherNotif("❌ Erreur de connexion", "erreur");
-  }
-  afficherLoader(false);
-}
-
-// ── UTILITAIRES ──
-function afficherNotif(msg, type) {
-  const el = document.getElementById("notif");
-  el.textContent = msg;
-  el.className = "notif " + type;
-  setTimeout(() => el.className = "notif", 4000);
-}
-
-function afficherLoader(v) {
-  document.getElementById("loader").style.display = v ? "flex" : "none";
-}
-
-function echapper(s) {
-  return (s || "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
 </script>
 </body>
