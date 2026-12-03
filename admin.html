@@ -1399,18 +1399,47 @@ function changerOngletConfig(i) {
 // ============================================================
 //  GESTION PHOTOS GOOGLE DRIVE (SYNC, UPLOAD COMPRESSÉ, ORDRE)
 // ============================================================
-function rendreGrillePhotos(i) {
+function extraireDriveIdClient(val) {
+  if (!val) return "";
+  if (typeof val === "object" && val.id) return extraireDriveIdClient(val.id);
+  const s = String(val).trim();
+  const m = s.match(/(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]{10,})/);
+  if (m) return m[1];
+  return (!s.includes("/") && !s.includes(" ") && s.length >= 10) ? s : "";
+}
+
+function normaliserPhotosDepuisConfig(appt) {
+  const arr = Array.isArray(appt.photos) ? appt.photos : [];
+  return arr.map(p => {
+    const id = extraireDriveIdClient(p);
+    if (id) {
+      return {
+        id,
+        nom: "",
+        url: `https://lh3.googleusercontent.com/d/${id}=w1200`,
+        thumbUrl: `https://lh3.googleusercontent.com/d/${id}=w400`,
+        fallbackUrl: `https://drive.google.com/thumbnail?id=${id}&sz=w1200`
+      };
+    }
+    if (typeof p === "string" && p.startsWith("http")) {
+      return { id: "", nom: "", url: p, thumbUrl: p, fallbackUrl: p };
+    }
+    return null;
+  }).filter(Boolean);
+}
+
+function rendreGrillePhotos(i, messageCustom) {
   const appt = appartements[i];
   const grid = document.getElementById(`photosGrid-${i}`);
   const status = document.getElementById(`photosStatus-${i}`);
   if (!appt || !grid) return;
   const liste = photosCache[appt.id] || [];
   if (liste.length === 0) {
-    status.textContent = "Aucune photo trouvée dans le dossier Drive de ce logement.";
+    status.textContent = messageCustom || "Aucune photo trouvée dans le dossier Drive de ce logement.";
     grid.innerHTML = "";
     return;
   }
-  status.textContent = `${liste.length} photo(s) synchronisée(s) · La 1ʳᵉ est la photo principale.`;
+  status.textContent = messageCustom || `${liste.length} photo(s) · La 1ʳᵉ est la photo principale.`;
   grid.innerHTML = liste.map((p, idx) => `
     <div class="photo-card ${idx === 0 ? 'principale' : ''}">
       ${idx === 0 ? '<span class="photo-badge-main">⭐ Principale</span>' : ''}
@@ -1430,20 +1459,41 @@ async function chargerPhotosDrive(i, afficherToast) {
   const appt = appartements[i];
   const status = document.getElementById(`photosStatus-${i}`);
   if (!appt || !status) return;
-  status.textContent = "⏳ Synchronisation avec Google Drive…";
+
+  // Affiche immédiatement les photos déjà enregistrées pendant la synchro Drive
+  if (!photosCache[appt.id] || photosCache[appt.id].length === 0) {
+    const pre = normaliserPhotosDepuisConfig(appt);
+    if (pre.length > 0) {
+      photosCache[appt.id] = pre;
+      rendreGrillePhotos(i, `⏳ ${pre.length} photo(s) chargée(s) — synchronisation avec Google Drive…`);
+    } else {
+      status.textContent = "⏳ Synchronisation avec Google Drive…";
+    }
+  } else {
+    status.textContent = "⏳ Synchronisation avec Google Drive…";
+  }
+
   try {
     const rep = await fetch(GAS_URL, {
       method: "POST",
       body: JSON.stringify({ action: "listPhotosDrive", password, apptId: appt.id })
     });
+    if (!rep.ok) throw new Error("Erreur HTTP " + rep.status);
     const res = await rep.json();
     if (res.error) throw new Error(res.error);
     photosCache[appt.id] = res.photos || [];
-    appt.photos = photosCache[appt.id].map(p => p.id);
-    rendreGrillePhotos(i);
-    if (afficherToast) afficherNotif(`✅ ${photosCache[appt.id].length} photo(s) synchronisée(s) pour ${appt.id}.`, "succes");
+    appt.photos = photosCache[appt.id].map(p => p.id || p.url).filter(Boolean);
+    const msg = res.warning
+      ? `⚠️ ${res.warning}`
+      : (photosCache[appt.id].length > 0
+          ? `✅ ${photosCache[appt.id].length} photo(s) synchronisée(s) depuis Drive${res.dossierNom ? ` (« ${res.dossierNom} »)` : ""} · La 1ʳᵉ est la photo principale.`
+          : `Aucune image trouvée dans le dossier Drive${res.dossierNom ? ` « ${res.dossierNom} »` : ""}.`);
+    rendreGrillePhotos(i, msg);
+    if (afficherToast) {
+      afficherNotif(res.warning ? `⚠️ ${res.warning}` : `✅ ${photosCache[appt.id].length} photo(s) synchronisée(s) pour ${appt.id}.`, res.warning ? "erreur" : "succes");
+    }
   } catch(e) {
-    status.textContent = "⚠️ Erreur Drive : " + e.message;
+    status.textContent = "⚠️ Erreur GAS / Drive : " + e.message;
     if (afficherToast) afficherNotif("❌ Erreur Drive : " + e.message, "erreur");
   }
 }
