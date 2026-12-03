@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Escales Baie d'Armor</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bleu:      #1a3c5e;
+    --bleu-clair:#2d6a9f;
+    --or:        #c9a84c;
+    --fond:      #f0ede8;
+    --blanc:     #ffffff;
+    --gris:      #e2ddd8;
+    --gris-txt:  #8a8070;
+    --rouge:     #c0392b;
+    --vert:      #27ae60;
+    --ombre:     0 4px 30px rgba(26,60,94,.12);
+  }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--fond);
+    color: var(--bleu);
+    min-height: 100vh;
+  }
+
+  /* ── Login ── */
+  .login-page {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 20px;
+  }
+  .login-box {
+    background: var(--blanc); border-radius: 16px;
+    box-shadow: var(--ombre); padding: 40px;
+    width: 100%; max-width: 380px; text-align: center;
+  }
+  .login-box .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; color: var(--bleu); margin-bottom: 6px;
+  }
+  .login-box .sous-logo { color: var(--gris-txt); font-size: .85rem; margin-bottom: 28px; }
+  .login-box input {
+    width: 100%; padding: 12px 16px;
+    border: 1.5px solid var(--gris); border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 1rem;
+    color: var(--bleu); background: var(--fond); margin-bottom: 14px;
+    transition: border-color .2s;
+  }
+  .login-box input:focus { outline: none; border-color: var(--bleu-clair); }
+  .btn-primary {
+    width: 100%; padding: 12px;
+    background: var(--bleu); color: white; border: none;
+    border-radius: 8px; font-family: 'DM Sans', sans-serif;
+    font-size: 1rem; font-weight: 500; cursor: pointer;
+    transition: background .2s;
+  }
+  .btn-primary:hover { background: var(--bleu-clair); }
+  .btn-primary:disabled { background: var(--gris-txt); cursor: not-allowed; }
+  .msg-login-erreur {
+    color: var(--rouge); font-size: .85rem; margin-top: 10px; display: none;
+  }
+
+  /* ── App ── */
+  .app { display: none; }
+  .app.visible { display: block; }
+
+  header {
+    background: var(--bleu); color: white;
+    padding: 16px 32px; display: flex;
+    align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,.15);
+  }
+  header .titre {
+    font-family: 'Playfair Display', serif; font-size: 1.2rem;
+  }
+  header .subtitle { font-size: .78rem; opacity: .7; margin-top: 2px; }
+  .btn-deconnexion {
+    background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+    color: white; padding: 7px 16px; border-radius: 6px;
+    font-family: 'DM Sans', sans-serif; font-size: .85rem;
+    cursor: pointer; transition: background .2s;
+  }
+  .btn-deconnexion:hover { background: rgba(255,255,255,.25); }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 30px 20px; }
+
+  /* ── Saisons ── */
+  .saison-ligne {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr auto;
+    gap: 8px; align-items: end;
+    margin-bottom: 10px;
+    background: var(--fond);
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--gris);
+  }
+  .saison-ligne label {
+    font-size: .72rem; font-weight: 600; color: var(--bleu);
+    text-transform: uppercase; letter-spacing: .04em;
+    display: block; margin-bottom: 4px;
+  }
+  .saison-ligne input, .saison-ligne select {
+    width: 100%; padding: 8px 10px;
+    border: 1.5px solid var(--gris); border-radius: 6px;
+    font-family: 'DM Sans', sans-serif; font-size: .85rem;
+    color: var(--bleu); background: var(--blanc);
+  }
+  .saison-preview {
+    font-size: .78rem; color: var(--gris-txt);
+    margin-top: 6px; font-style: italic;
+  }
+  .saison-preview strong { color: var(--bleu); }
+  .btn-add-saison {
+    padding: 8px 14px; background: none;
+    color: var(--bleu-clair); border: 1.5px solid var(--bleu-clair);
+    border-radius: 8px; font-family: 'DM Sans', sans-serif;
+    font-size: .82rem; cursor: pointer; transition: all .2s; margin-top: 8px;
+  }
+  .btn-add-saison:hover { background: var(--bleu-clair); color: white; }
+  .btn-del-saison {
+    background: none; border: none; color: var(--rouge);
+    cursor: pointer; font-size: 1.1rem; padding: 4px;
+    align-self: center;
+  }
+  @media (max-width: 600px) {
+    .saison-ligne { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ── Barre d'actions ── */
+  .btn-add {
+    padding: 11px 20px; background: var(--blanc);
+    color: var(--bleu); border: 1.5px solid var(--bleu);
+    border-radius: 8px; font-family: 'DM Sans', sans-serif;
+    font-size: .9rem; font-weight: 500; cursor: pointer;
+    transition: all .2s; display: flex; align-items: center; gap: 6px;
+  }
+  .btn-add:hover { background: var(--bleu); color: white; }
+
+  .btn-delete {
+    padding: 8px 14px; background: none;
+    color: var(--rouge); border: 1.5px solid var(--rouge);
+    border-radius: 8px; font-family: 'DM Sans', sans-serif;
+    font-size: .82rem; cursor: pointer; transition: all .2s;
+    margin-top: 20px;
+  }
+  .btn-delete:hover { background: var(--rouge); color: white; }
+
+  .actions-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+  }
+  .actions-bar h1 {
+    font-family: 'Playfair Display', serif; font-size: 1.4rem;
+  }
+  .btn-save {
+    padding: 11px 24px; background: var(--or); color: white;
+    border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif;
+    font-size: .95rem; font-weight: 600; cursor: pointer;
+    transition: all .2s; display: flex; align-items: center; gap: 8px;
+  }
+  .btn-save:hover { background: #b8963e; transform: translateY(-1px); }
+  .btn-save:disabled { background: var(--gris-txt); transform: none; cursor: not-allowed; }
+
+  /* ── Notification ── */
+  .notif {
+    padding: 12px 18px; border-radius: 8px; margin-bottom: 20px;
+    font-size: .9rem; display: none; align-items: center; gap: 8px;
+  }
+  .notif.succes { background: #e9f7ef; color: var(--vert); display: flex; }
+  .notif.erreur { background: #fdecea; color: var(--rouge); display: flex; }
+
+  /* ── Tabs appartements ── */
+  .tabs {
+    display: flex; gap: 6px; margin-bottom: 0;
+    overflow-x: auto; padding-bottom: 0;
+    border-bottom: 2px solid var(--gris);
+  }
+  .tab {
+    padding: 10px 18px; border-radius: 8px 8px 0 0;
+    border: none; background: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: .88rem;
+    color: var(--gris-txt); white-space: nowrap;
+    transition: all .2s; border: 1.5px solid transparent;
+    border-bottom: none; position: relative; top: 2px;
+  }
+  .tab:hover { background: var(--gris); color: var(--bleu); }
+  .tab.active {
+    background: var(--blanc); color: var(--bleu);
+    border-color: var(--gris); font-weight: 600;
+    border-bottom-color: var(--blanc);
+  }
+
+  /* ── Panel appartement ── */
+  .panel {
+    background: var(--blanc); border-radius: 0 12px 12px 12px;
+    border: 1.5px solid var(--gris); border-top: none;
+    padding: 28px; display: none;
+  }
+  .panel.active { display: block; }
+
+  .form-groupe { margin-bottom: 20px; }
+  .form-groupe label {
+    display: block; font-size: .78rem; font-weight: 600;
+    color: var(--bleu); margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: .06em;
+  }
+  .form-groupe label .optionnel {
+    font-weight: 400; text-transform: none; color: var(--gris-txt);
+    letter-spacing: 0; font-size: .75rem;
+  }
+  .form-groupe input[type="text"],
+  .form-groupe input[type="number"],
+  .form-groupe input[type="url"],
+  .form-groupe textarea {
+    width: 100%; padding: 11px 14px;
+    border: 1.5px solid var(--gris); border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: .93rem;
+    color: var(--bleu); background: var(--fond); transition: border-color .2s;
+    resize: vertical;
+  }
+  .form-groupe input:focus,
+  .form-groupe textarea:focus { outline: none; border-color: var(--bleu-clair); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+
+  .aide {
+    font-size: .78rem; color: var(--gris-txt); margin-top: 5px; line-height: 1.5;
+  }
+
+  .section-label {
+    font-family: 'Playfair Display', serif; font-size: 1rem;
+    color: var(--bleu); margin: 24px 0 16px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--gris);
+  }
+
+  /* ── Prix live ── */
+  .prix-preview {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--bleu); color: white; border-radius: 6px;
+    padding: 4px 12px; font-size: .85rem; margin-top: 6px;
+  }
+  .prix-preview strong { color: var(--or); }
+
+  .btn-add {
+    padding: 11px 20px; background: var(--blanc); color: var(--bleu);
+    border: 1.5px solid var(--bleu); border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: .9rem; font-weight: 500;
+    cursor: pointer; transition: all .2s; display: flex; align-items: center; gap: 6px;
+  }
+  .btn-add:hover { background: var(--bleu); color: white; }
+
+  .btn-delete {
+    padding: 7px 14px; background: none; color: var(--rouge);
+    border: 1.5px solid var(--rouge); border-radius: 6px;
+    font-family: 'DM Sans', sans-serif; font-size: .82rem;
+    cursor: pointer; transition: all .2s; margin-top: 20px;
+  }
+  .btn-delete:hover { background: var(--rouge); color: white; }
+
+  .panel-footer { display: flex; justify-content: flex-end; margin-top: 10px; border-top: 1px solid var(--gris); padding-top: 16px; }
+  .loader-overlay {
+    position: fixed; inset: 0; background: rgba(247,245,240,.85);
+    display: none; align-items: center; justify-content: center;
+    z-index: 999;
+  }
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--gris); border-top-color: var(--bleu);
+    border-radius: 50%; animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div class="loader-overlay" id="loader"><div class="spinner"></div></div>
+
+<!-- LOGIN -->
+<div class="login-page" id="loginPage">
+  <div class="login-box">
+    <div class="logo">Escales Baie d'Armor</div>
+    <div class="sous-logo">Interface d'administration</div>
+    <input type="password" id="inputPassword" placeholder="Mot de passe" onkeydown="if(event.key==='Enter')seConnecter()">
+    <button class="btn-primary" onclick="seConnecter()">Se connecter</button>
+    <div class="msg-login-erreur" id="msgLoginErreur">Mot de passe incorrect</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <header>
+    <div>
+      <div class="titre">🏠 Escales Baie d'Armor — Admin</div>
+      <div class="subtitle">Gestion des appartements</div>
+    </div>
+    <button class="btn-deconnexion" onclick="seDeconnecter()">Déconnexion</button>
+  </header>
+
+  <div class="container">
+    <div class="actions-bar">
+      <h1>Mes appartements</h1>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn-add" onclick="viderCache()">🔄 Vider le cache</button>
+        <button class="btn-add" onclick="ajouterAppartement()">➕ Ajouter un appartement</button>
+        <button class="btn-save" id="btnSave" onclick="sauvegarder()">💾 Sauvegarder</button>
+      </div>
+    </div>
+
+    <div class="notif" id="notif"></div>
+
+    <div class="tabs" id="tabs"></div>
+    <div id="panels"></div>
+  </div>
+</div>
+
+<script>
+const GAS_URL = "https://script.google.com/macros/s/AKfycbwIAKkMlKJRPa8Ue8KJjK8p168YRiW6nkSklOFFFZLp-9S7UcmQIFHtx0WX37Rskkd_/exec";
+
+let password = "";
+let appartements = [];
+let ongletActif = 0;
+
+// ── CONNEXION ──
+async function seConnecter() {
+  password = document.getElementById("inputPassword").value;
+  if (!password) return;
+  afficherLoader(true);
+  try {
+    const rep = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "getAdminConfig", password })
+    });
+    const data = await rep.json();
+    if (data.error) {
+      document.getElementById("msgLoginErreur").style.display = "block";
+      afficherLoader(false);
+      return;
+    }
+    appartements = data.appartements;
+    document.getElementById("loginPage").style.display = "none";
+    document.getElementById("app").classList.add("visible");
+    construireInterface();
+  } catch(e) {
+    document.getElementById("msgLoginErreur").textContent = "Erreur de connexion";
+    document.getElementById("msgLoginErreur").style.display = "block";
+  }
+  afficherLoader(false);
+}
+
+function seDeconnecter() {
+  password = ""; appartements = [];
+  document.getElementById("loginPage").style.display = "flex";
+  document.getElementById("app").classList.remove("visible");
+  document.getElementById("inputPassword").value = "";
+}
+
+// ── INTERFACE ──
+function construireInterface() {
+  const tabs   = document.getElementById("tabs");
+  const panels = document.getElementById("panels");
+  tabs.innerHTML = ""; panels.innerHTML = "";
+
+  appartements.forEach((a, i) => {
+    // Tab
+    const tab = document.createElement("button");
+    tab.className = "tab" + (i === 0 ? " active" : "");
+    tab.textContent = a.id;
+    tab.onclick = () => changerOnglet(i);
+    tabs.appendChild(tab);
+
+    // Panel
+    const panel = document.createElement("div");
+    panel.className = "panel" + (i === 0 ? " active" : "");
+    panel.id = `panel-${i}`;
+    panel.innerHTML = `
+      <p class="section-label">Informations générales</p>
+      <div class="form-groupe">
+        <label>Identifiant interne <span class="optionnel">(utilisé dans les widgets HTML)</span></label>
+        <input type="text" id="id-${i}" value="${echapper(a.id)}" placeholder="ex: Fardel, StMalo...">
+        <div class="aide">⚠️ Si vous modifiez cet identifiant, pensez à mettre à jour les widgets HTML correspondants (ligne APPT_ID).</div>
+      </div>
+      <div class="form-row">
+        <div class="form-groupe">
+          <label>Nom affiché</label>
+          <input type="text" id="nom-${i}" value="${echapper(a.nom)}" oninput="majTab(${i})">
+        </div>
+        <div class="form-groupe">
+          <label>Prix par nuit (€)</label>
+          <input type="number" id="prix-${i}" value="${a.prixNuit}" min="1" max="9999" oninput="majPrix(${i})">
+          <div class="prix-preview">Nuit : <strong id="prixAffiche-${i}">${a.prixNuit} €</strong></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-groupe">
+          <label>Montant de la caution (€) <span class="optionnel">Swikly</span></label>
+          <input type="number" id="caution-${i}" value="${a.cautionMontant || 300}" min="0" max="9999" oninput="majCaution(${i})">
+          <div class="prix-preview">Caution : <strong id="cautionAffiche-${i}">${a.cautionMontant || 300} €</strong></div>
+        </div>
+        <div class="form-groupe">
+          <label>Lien Swikly <span class="optionnel">(permalien caution)</span></label>
+          <input type="url" id="swiklyUrl-${i}" value="${echapper(a.swiklyUrl || 'https://v2.swik.link/yy31DDO')}" placeholder="https://v2.swik.link/...">
+        </div>
+      </div>
+
+      <p class="section-label">📅 Tarification saisonnière <span style="font-size:.78rem;font-family:'DM Sans',sans-serif;font-weight:400;color:var(--gris-txt);">— le prix de base reste inchangé</span></p>
+      <div class="aide" style="margin-bottom:12px;">Définissez des périodes avec une variation de prix en %. Le prix affiché aux voyageurs sera automatiquement ajusté.</div>
+      <div id="saisons-${i}"></div>
+      <button class="btn-add-saison" onclick="ajouterSaison(${i})">➕ Ajouter une période</button>
+      <div class="saison-preview" id="saisonPreview-${i}"></div>
+
+      <p class="section-label">⚡ Promo dernière minute <span style="font-size:.78rem;font-family:'DM Sans',sans-serif;font-weight:400;color:var(--gris-txt);">— appliquée uniquement sur les nuits libres à court terme</span></p>
+      <div class="form-row">
+        <div class="form-groupe">
+          <label>Fenêtre (nb de jours avant arrivée)</label>
+          <input type="number" id="promoJours-${i}" value="${a.promoJours || 0}" min="0" max="60" placeholder="ex: 7">
+          <div class="aide">0 = désactivée. Ex. 7 = s'applique aux 7 prochaines nuits libres.</div>
+        </div>
+        <div class="form-groupe">
+          <label>Réduction (%)</label>
+          <input type="number" id="promoPct-${i}" value="${a.promoPct || 0}" min="0" max="80" placeholder="ex: 15">
+          <div class="aide">Pourcentage de remise appliqué automatiquement.</div>
+        </div>
+      </div>
+
+      <div class="form-groupe">
+        <label>Lien iCal Airbnb <span class="optionnel">(synchronisation calendrier)</span></label>
+        <input type="url" id="ical-${i}" value="${echapper(a.ical || '')}" placeholder="https://www.airbnb.fr/calendar/ical/...">
+        <div class="aide">Airbnb → Calendrier → Exporter le calendrier → Copier le lien</div>
+      </div>
+
+      <p class="section-label">Paiement Stripe</p>
+      <div class="form-groupe">
+        <label>Clé publique Stripe <span class="optionnel">(pk_live_... ou pk_test_...)</span></label>
+        <input type="text" id="stripePub-${i}" value="${echapper(a.stripePub || '')}" placeholder="pk_live_...">
+        <div class="aide">Stripe → Développeurs → Clés API → Clé publique</div>
+      </div>
+      <div class="form-groupe">
+        <label>Clé secrète Stripe <span class="optionnel">(sk_live_... ou sk_test_...)</span></label>
+        <input type="password" id="stripeSecret-${i}" value="${echapper(a.stripeSecret || '')}" placeholder="sk_live_...">
+        <div class="aide">⚠️ Ne partagez jamais cette clé. Elle est chiffrée côté serveur.</div>
+      </div>
+
+      <p class="section-label">Description affichée aux voyageurs</p>
+      <div class="form-groupe">
+        <label>Accroche <span class="optionnel">(titre en gras dans l'aperçu)</span></label>
+        <input type="text" id="accroche-${i}" value="${echapper(a.description ? JSON.parse(a.description || '{}').accroche || '' : '')}" placeholder="ex: ⭐️ Studio Cosy au cœur de Saint-Brieuc">
+      </div>
+      <div class="form-groupe">
+        <label>Points forts <span class="optionnel">(1 par ligne, commencer par ✅)</span></label>
+        <textarea id="points-${i}" rows="5" placeholder="✅ PROPRETÉ : Logement impeccable&#10;✅ WIFI : Fibre très haut débit&#10;✅ EMPLACEMENT : Centre-ville">${echapper(a.description ? JSON.parse(a.description || '{}').points || '' : '')}</textarea>
+      </div>
+      <div class="form-groupe">
+        <label>Description complète <span class="optionnel">(texte de la modale "Lire la suite")</span></label>
+        <textarea id="descComplete-${i}" rows="10" placeholder="Décrivez votre logement en détail : équipements, accès, parking, adresses de quartier...">${echapper(a.description ? JSON.parse(a.description || '{}').descComplete || '' : '')}</textarea>
+      </div>
+      <button class="btn-delete" onclick="supprimerAppartement(${i})">🗑️ Supprimer cet appartement</button>
+
+      <p class="section-label">✉️ Email de confirmation <span style="font-size:.78rem;font-family:'DM Sans',sans-serif;font-weight:400;color:var(--gris-txt);">— envoyé au voyageur après paiement</span></p>
+      <div class="aide" style="margin-bottom:12px;">Variables disponibles : <code>{nom}</code> <code>{appartement}</code> <code>{arrivee}</code> <code>{depart}</code> <code>{nuits}</code> <code>{total}</code> <code>{ref}</code><br>Si vide, le template par défaut est utilisé.</div>
+      <div class="form-groupe">
+        <label>Objet de l'email</label>
+        <input type="text" id="emailConfirmationObjet-${i}" value="${echapper(a.emailConfirmationObjet || '')}" placeholder="ex : ✅ Votre réservation est confirmée — {appartement}">
+      </div>
+      <div class="form-groupe">
+        <label>Corps de l'email</label>
+        <textarea id="emailConfirmationCorps-${i}" rows="8" placeholder="Bonjour {nom},\n\nVotre réservation pour {appartement} est confirmée !\n\nArrivée : {arrivee}\nDépart : {depart}\n...">${echapper(a.emailConfirmationCorps || '')}</textarea>
+      </div>
+
+      <p class="section-label">🔑 Email d'accès <span style="font-size:.78rem;font-family:'DM Sans',sans-serif;font-weight:400;color:var(--gris-txt);">— envoyé automatiquement le matin du jour d'arrivée à 8h</span></p>
+      <div class="aide" style="margin-bottom:12px;">
+        Mêmes variables disponibles. Incluez ici les codes d'accès, instructions d'entrée, wifi, parking, etc.<br>
+        <span style="color:#c9a84c;font-weight:500;">ℹ️ Un avertissement Swikly est ajouté automatiquement en haut de cet email</span> — le voyageur sera informé que ses codes ne sont valides que si la caution a été déposée.
+      </div>
+      <div class="form-groupe">
+        <label>Objet de l'email</label>
+        <input type="text" id="emailAccesObjet-${i}" value="${echapper(a.emailAccesObjet || '')}" placeholder="ex : 🔑 Vos informations d'accès — {appartement}">
+      </div>
+      <div class="form-groupe">
+        <label>Corps de l'email</label>
+        <textarea id="emailAcces-${i}" rows="10" placeholder="Bonjour {nom},\n\nVoici vos informations d'accès pour {appartement} :\n\n🔑 Code boîte à clé : XXXX\n📍 Adresse : ...\n📶 Wifi : ...\n...">${echapper(a.emailAcces || '')}</textarea>
+      </div>
+    `;
+    panels.appendChild(panel);
+
+    // Rendu des saisons existantes
+    const saisons = a.saisons || [];
+    saisons.forEach((s, j) => ajouterSaisonLigne(i, j, s));
+  });
+}
+
+// ── SAISONS ──
+function ajouterSaison(apptIndex) {
+  const container = document.getElementById(`saisons-${apptIndex}`);
+  const j = container.children.length;
+  ajouterSaisonLigne(apptIndex, j, {});
+}
+
+function ajouterSaisonLigne(apptIndex, saisonIndex, saison) {
+  const container = document.getElementById(`saisons-${apptIndex}`);
+  const div = document.createElement("div");
+  div.className = "saison-ligne";
+  div.id = `saison-${apptIndex}-${saisonIndex}`;
+  div.innerHTML = `
+    <div>
+      <label>Nom</label>
+      <input type="text" id="snom-${apptIndex}-${saisonIndex}" value="${echapper(saison.nom || '')}" placeholder="ex: Été 2026" oninput="majSaisonPreview(${apptIndex})">
+    </div>
+    <div>
+      <label>Date début</label>
+      <input type="date" id="sdebut-${apptIndex}-${saisonIndex}" value="${saison.debut || ''}" oninput="majSaisonPreview(${apptIndex})">
+    </div>
+    <div>
+      <label>Date fin</label>
+      <input type="date" id="sfin-${apptIndex}-${saisonIndex}" value="${saison.fin || ''}" oninput="majSaisonPreview(${apptIndex})">
+    </div>
+    <div>
+      <label>Variation</label>
+      <select id="stype-${apptIndex}-${saisonIndex}" onchange="majSaisonPreview(${apptIndex})">
+        <option value="hausse" ${saison.type === 'hausse' ? 'selected' : ''}>📈 Hausse %</option>
+        <option value="baisse" ${saison.type === 'baisse' ? 'selected' : ''}>📉 Baisse %</option>
+      </select>
+      <input type="number" id="spct-${apptIndex}-${saisonIndex}" value="${saison.pct || ''}" min="1" max="100" placeholder="ex: 20" oninput="majSaisonPreview(${apptIndex})" style="margin-top:6px;">
+    </div>
+    <button class="btn-del-saison" onclick="supprimerSaison(${apptIndex}, ${saisonIndex})" title="Supprimer">✕</button>
+  `;
+  container.appendChild(div);
+  majSaisonPreview(apptIndex);
+}
+
+function supprimerSaison(apptIndex, saisonIndex) {
+  const el = document.getElementById(`saison-${apptIndex}-${saisonIndex}`);
+  if (el) el.remove();
+  majSaisonPreview(apptIndex);
+}
+
+function majSaisonPreview(apptIndex) {
+  const prixBase = parseFloat(document.getElementById(`prix-${apptIndex}`)?.value) || 0;
+  const container = document.getElementById(`saisons-${apptIndex}`);
+  const preview = document.getElementById(`saisonPreview-${apptIndex}`);
+  if (!container || !preview) return;
+
+  const lignes = container.querySelectorAll(".saison-ligne");
+  let html = "";
+  lignes.forEach((ligne, j) => {
+    const nom   = document.getElementById(`snom-${apptIndex}-${j}`)?.value;
+    const debut = document.getElementById(`sdebut-${apptIndex}-${j}`)?.value;
+    const fin   = document.getElementById(`sfin-${apptIndex}-${j}`)?.value;
+    const type  = document.getElementById(`stype-${apptIndex}-${j}`)?.value;
+    const pct   = parseFloat(document.getElementById(`spct-${apptIndex}-${j}`)?.value) || 0;
+    if (!debut || !fin || !pct) return;
+    const prix = type === "hausse"
+      ? prixBase * (1 + pct/100)
+      : prixBase * (1 - pct/100);
+    const signe = type === "hausse" ? `+${pct}%` : `-${pct}%`;
+    html += `<div>${nom || "Période"} (${debut} → ${fin}) : <strong>${prix.toFixed(0)} €/nuit</strong> (${signe})</div>`;
+  });
+  preview.innerHTML = html;
+}
+
+function lireSaisons(apptIndex) {
+  const container = document.getElementById(`saisons-${apptIndex}`);
+  if (!container) return [];
+  const lignes = container.querySelectorAll(".saison-ligne");
+  const result = [];
+  lignes.forEach((ligne, j) => {
+    const nom   = document.getElementById(`snom-${apptIndex}-${j}`)?.value?.trim();
+    const debut = document.getElementById(`sdebut-${apptIndex}-${j}`)?.value;
+    const fin   = document.getElementById(`sfin-${apptIndex}-${j}`)?.value;
+    const type  = document.getElementById(`stype-${apptIndex}-${j}`)?.value;
+    const pct   = parseFloat(document.getElementById(`spct-${apptIndex}-${j}`)?.value) || 0;
+    if (debut && fin && pct) result.push({ nom, debut, fin, type, pct });
+  });
+  return result;
+}
+
+function changerOnglet(i) {
+  ongletActif = i;
+  document.querySelectorAll(".tab").forEach((t, j) => t.classList.toggle("active", j === i));
+  document.querySelectorAll(".panel").forEach((p, j) => p.classList.toggle("active", j === i));
+}
+
+function majTab(i) {
+  document.querySelectorAll(".tab")[i].textContent = document.getElementById(`nom-${i}`).value || appartements[i].id;
+}
+
+function majCaution(i) {
+  const v = document.getElementById(`caution-${i}`).value;
+  document.getElementById(`cautionAffiche-${i}`).textContent = v + " €";
+}
+
+function majPrix(i) {
+  const v = document.getElementById(`prix-${i}`).value;
+  document.getElementById(`prixAffiche-${i}`).textContent = v + " €";
+}
+
+// ── AJOUTER UN APPARTEMENT ──
+function ajouterAppartement() {
+  const id = prompt("Identifiant interne du nouvel appartement\n(ex: Fardel2, StMalo, etc.)");
+  if (!id || !id.trim()) return;
+  if (appartements.find(a => a.id === id.trim())) {
+    alert("Cet identifiant existe déjà !");
+    return;
+  }
+  appartements.push({
+    id:          id.trim(),
+    nom:         "Nouvel appartement",
+    prixNuit:    55,
+    ical:        "",
+    description: ""
+  });
+  construireInterface();
+  // Active le dernier onglet
+  changerOnglet(appartements.length - 1);
+  afficherNotif(`✅ Appartement "${id.trim()}" ajouté — pensez à sauvegarder !`, "succes");
+}
+
+// ── SUPPRIMER UN APPARTEMENT ──
+function supprimerAppartement(i) {
+  const nom = appartements[i].nom;
+  if (!confirm(`Supprimer "${nom}" ?\n\nCette action sera effective après sauvegarde.`)) return;
+  appartements.splice(i, 1);
+  construireInterface();
+  changerOnglet(Math.min(i, appartements.length - 1));
+  afficherNotif(`🗑️ "${nom}" supprimé — pensez à sauvegarder !`, "succes");
+}
+
+// ── SAUVEGARDE ──
+async function sauvegarder() {
+  const btn = document.getElementById("btnSave");
+  btn.disabled = true; btn.textContent = "⏳ Sauvegarde…";
+  afficherLoader(true);
+
+  const data = appartements.map((a, i) => ({
+    id:           document.getElementById(`id-${i}`).value.trim() || a.id,
+    nom:          document.getElementById(`nom-${i}`).value.trim(),
+    prixNuit:     parseFloat(document.getElementById(`prix-${i}`).value) || a.prixNuit,
+    cautionMontant: parseFloat(document.getElementById(`caution-${i}`).value) || 300,
+    swiklyUrl:    document.getElementById(`swiklyUrl-${i}`).value.trim() || "https://v2.swik.link/yy31DDO",
+    saisons:      lireSaisons(i),
+    ical:         document.getElementById(`ical-${i}`).value.trim(),
+    stripePub:              document.getElementById(`stripePub-${i}`).value.trim(),
+    stripeSecret:           document.getElementById(`stripeSecret-${i}`).value.trim(),
+    emailConfirmationObjet: document.getElementById(`emailConfirmationObjet-${i}`).value.trim(),
+    emailConfirmationCorps: document.getElementById(`emailConfirmationCorps-${i}`).value.trim(),
+    emailAccesObjet:        document.getElementById(`emailAccesObjet-${i}`).value.trim(),
+    emailAcces:             document.getElementById(`emailAcces-${i}`).value.trim(),
+    promoJours:             parseInt(document.getElementById(`promoJours-${i}`)?.value) || 0,
+    promoPct:               parseInt(document.getElementById(`promoPct-${i}`)?.value) || 0,
+    photos:                 Array.isArray(a.photos) ? a.photos : [],
+    adresse:                a.adresse || "",
+    youtubeUrl:             a.youtubeUrl || "",
+    description: JSON.stringify({
+      accroche:     document.getElementById(`accroche-${i}`).value.trim(),
+      points:       document.getElementById(`points-${i}`).value.trim(),
+      descComplete: document.getElementById(`descComplete-${i}`).value.trim()
+    })
+  }));
+
+  try {
+    const rep = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "saveAdminConfig", password, appartements: data })
+    });
+    const result = await rep.json();
+    if (result.success) {
+      afficherNotif("✅ Modifications sauvegardées avec succès !", "succes");
+      appartements = data;
+      construireInterface();
+      changerOnglet(ongletActif);
+    } else {
+      afficherNotif("❌ Erreur : " + (result.error || "Inconnue"), "erreur");
+    }
+  } catch(e) {
+    afficherNotif("❌ Erreur de connexion", "erreur");
+  }
+
+  btn.disabled = false; btn.textContent = "💾 Sauvegarder";
+  afficherLoader(false);
+}
+
+async function viderCache() {
+  afficherLoader(true);
+  try {
+    const rep = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "viderCache", password })
+    });
+    const result = await rep.json();
+    if (result.success) {
+      afficherNotif("✅ Cache vidé (iCal et tarifs seront rafraîchis immédiatement).", "succes");
+    } else {
+      afficherNotif("❌ Erreur : " + (result.error || "Inconnue"), "erreur");
+    }
+  } catch(e) {
+    afficherNotif("❌ Erreur de connexion", "erreur");
+  }
+  afficherLoader(false);
+}
+
+// ── UTILITAIRES ──
+function afficherNotif(msg, type) {
+  const el = document.getElementById("notif");
+  el.textContent = msg;
+  el.className = "notif " + type;
+  setTimeout(() => el.className = "notif", 4000);
+}
+
+function afficherLoader(v) {
+  document.getElementById("loader").style.display = v ? "flex" : "none";
+}
+
+function echapper(s) {
+  return (s || "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prix</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { margin: 0; padding: 0; overflow: hidden; background: transparent; }
+  body { font-family: 'DM Sans', sans-serif; line-height: 1.2; padding: 2px; }
+
+  .carte-prix {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 3px 14px rgba(26,60,94,.09);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .infos { flex: 1; min-width: 0; }
+
+  .nom-appt {
+    font-family: 'Playfair Display', serif;
+    font-size: .92rem;
+    color: #1a3c5e;
+    margin-bottom: 4px;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .capacite {
+    font-size: .74rem;
+    color: #7a7060;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .prix-bloc {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .prix-label {
+    font-size: .66rem;
+    color: #7a7060;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-bottom: 2px;
+  }
+
+  .prix-ligne {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .prix-montant {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    color: #1a3c5e;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .prix-montant span {
+    font-size: .78rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: #7a7060;
+  }
+
+  .prix-barre {
+    font-size: .74rem;
+    color: #9a9080;
+    text-decoration: line-through;
+    white-space: nowrap;
+  }
+
+  .badge-promo {
+    display: inline-block;
+    margin-top: 3px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: .66rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    white-space: nowrap;
+  }
+
+  .btn-reserver {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    margin-bottom: 0;
+    padding: 11px 12px;
+    background: #1a3c5e;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    transition: background .2s;
+  }
+
+  .btn-reserver:hover { background: #2d6a9f; }
+
+  @media (max-width: 340px) {
+    .carte-prix {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      padding: 10px 12px;
+    }
+    .prix-bloc {
+      text-align: left;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid #f0ece6;
+    }
+    .prix-ligne { justify-content: flex-start; }
+  }
+
+  .loader {
+    text-align: center; padding: 16px;
+    color: #9a9080; font-size: .85rem;
+  }
+  .spinner {
+    display: inline-block; width: 14px; height: 14px;
+    border: 2px solid #e8e4dd; border-top-color: #2d6a9f;
+    border-radius: 50%; animation: spin .7s linear infinite;
+    vertical-align: middle; margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- ⚙️ CONFIG — Modifie APPT_ID et PAGE_URL pour chaque appartement -->
+<script>
+  const APPT_ID = "Charner2";
+  const PAGE_URL = "https://sites.google.com/view/escales-baie-armor/nos-appartements/studio-spacieux-calme-proche-gare-et-centre-ville"; // ← URL de la page de l'appartement sur Google Sites
+</script>
+
+<div id="zone">
+  <div class="loader"><span class="spinner"></span>Chargement…</div>
+</div>
+
+<script>
+const GAS_URL = "https://script.google.com/macros/s/AKfycbwIAKkMlKJRPa8Ue8KJjK8p168YRiW6nkSklOFFFZLp-9S7UcmQIFHtx0WX37Rskkd_/exec";
+
+function normId(id) {
+  return String(id || "").trim().replace(/[\s_]+/g, "_").toLowerCase();
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  try {
+    const rep  = await fetch(`${GAS_URL}?action=getAppartements`);
+    const data = await rep.json();
+    const appt = data.find(a => normId(a.id) === normId(APPT_ID));
+    if (!appt) throw new Error("Introuvable");
+
+    const prixAffiche = appt.prixAppel !== undefined ? appt.prixAppel : (appt.prixSaison || appt.prixNuit);
+    const prixRef = appt.prixBaseAujourdhui || appt.prixNuit;
+    const aPromo = prixAffiche < prixRef;
+    const badgePromo = appt.promoActive && appt.promoPct > 0
+      ? `<div class="badge-promo">⚡ -${appt.promoPct}% dernière minute</div>`
+      : "";
+
+    document.getElementById("zone").innerHTML = `
+      <div class="carte-prix">
+        <div class="infos">
+          <div class="nom-appt">${appt.nom}</div>
+          <div class="capacite">🛏️ Lit double · 👤 1–2 pers.</div>
+        </div>
+        <div class="prix-bloc">
+          <div>
+            <div class="prix-label">À partir de</div>
+            <div class="prix-ligne">
+              ${aPromo ? `<span class="prix-barre">${prixRef} €</span>` : ""}
+              <div class="prix-montant">${prixAffiche} €<span>/nuit</span></div>
+            </div>
+          </div>
+          ${badgePromo}
+        </div>
+      </div>
+      <a class="btn-reserver" href="${PAGE_URL}" target="_top" rel="noopener">Découvrir &amp; Réserver →</a>
+    `;
+  } catch(e) {
+    document.getElementById("zone").innerHTML = `<a class="btn-reserver" href="${PAGE_URL}" target="_top" rel="noopener">Découvrir &amp; Réserver →</a>`;
+  }
+});
+</script>
+</body>
+</html>
