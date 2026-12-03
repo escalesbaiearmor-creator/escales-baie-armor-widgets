@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Réservation</title>
+<title>Réservation — Escales Baie d'Armor</title>
 <script src="https://js.stripe.com/v3/"></script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600;700&display=swap');
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
     --bleu:      #1a3c5e;
@@ -15,365 +15,101 @@
     --fond:      #f7f5f0;
     --blanc:     #ffffff;
     --gris:      #e8e4dd;
-    --gris-txt:  #9a9080;
+    --gris-txt:  #8a8070;
     --rouge:     #c0392b;
     --vert:      #27ae60;
     --ombre:     0 4px 24px rgba(26,60,94,.10);
     --radius:    12px;
   }
-  html, body {
-    width: 100%;
-    overflow-x: hidden;
-  }
+
+  /* ── BASE ── */
+  html, body { width: 100%; overflow-x: hidden; }
   body {
     font-family: 'DM Sans', sans-serif;
     background: var(--fond);
     color: var(--bleu);
     min-height: 100vh;
-    padding: 18px 14px 28px;
-    max-width: 780px;
-    margin: 0 auto;
+    padding-bottom: 100px;
   }
-  .titre-widget {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.5rem;
-    color: var(--bleu);
-    text-align: center;
-    margin-bottom: 4px;
-  }
-  .sous-titre {
-    text-align: center;
-    color: var(--gris-txt);
-    font-size: .85rem;
-    margin-bottom: 22px;
-  }
-  .carte {
-    background: var(--blanc);
-    border-radius: var(--radius);
-    box-shadow: var(--ombre);
-    padding: 20px;
-    margin-bottom: 16px;
-  }
-  .carte h2 {
-    font-family: 'Playfair Display', serif;
-    font-size: 1rem;
-    color: var(--bleu);
-    margin-bottom: 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .carte h2 .badge {
-    background: var(--bleu);
-    color: white;
-    border-radius: 50%;
-    width: 22px; height: 22px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: .75rem;
+  .page { max-width: 900px; margin: 0 auto; padding: 16px 16px 0; }
+
+  /* ── LOADER / ERREUR PAGE ── */
+  .page-loader {
     display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
+    min-height: 60vh; flex-direction: column; gap: 12px;
+    color: var(--gris-txt); font-size: .9rem;
   }
-  select, input[type="text"], input[type="email"], input[type="tel"], input[type="number"] {
-    width: 100%;
-    padding: 11px 14px;
-    border: 1.5px solid var(--gris);
-    border-radius: 8px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 16px;
-    color: var(--bleu);
-    background: var(--fond);
-    transition: border-color .2s;
-    appearance: none;
-  }
-  select:focus, input:focus { outline: none; border-color: var(--bleu-clair); }
-  .select-wrapper { position: relative; }
-  .select-wrapper::after {
-    content: "▾";
-    position: absolute; right: 14px; top: 50%;
-    transform: translateY(-50%);
-    pointer-events: none; color: var(--gris-txt);
-  }
-  .stepper {
-    display: flex; align-items: center; gap: 8px;
-  }
-  .stepper-btn {
-    width: 42px; height: 42px; flex-shrink: 0;
-    border: 1.5px solid var(--gris); border-radius: 8px;
-    background: var(--blanc); color: var(--bleu);
-    font-size: 1.25rem; font-weight: 600; line-height: 1;
-    cursor: pointer; transition: all .15s;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .stepper-btn:hover { border-color: var(--bleu-clair); background: var(--fond); }
-  .stepper-btn:active { transform: scale(.96); }
-  .stepper input[type="number"] {
-    text-align: center; font-weight: 600; padding: 9px 6px;
-    -moz-appearance: textfield;
-  }
-  .stepper input[type="number"]::-webkit-inner-spin-button,
-  .stepper input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-
-  /* ── Double calendrier ── */
-  .double-cal {
-    display: flex;
-    flex-direction: row;
-    gap: 16px;
-    width: 100%;
-  }
-  .double-cal > div:not(.cal-separateur) {
-    flex: 1;
-    min-width: 0;
-  }
-  .cal-header {
-    display: flex; align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-  }
-  .cal-header button {
-    background: var(--fond); border: 1px solid var(--gris); cursor: pointer;
-    font-size: 1.2rem; color: var(--bleu);
-    min-width: 40px; min-height: 40px;
-    border-radius: 8px; transition: background .2s;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .cal-header button:hover { background: var(--gris); }
-  .cal-nav-mobile-only { visibility: hidden; pointer-events: none; }
-  .cal-nav-desktop-only { visibility: hidden; pointer-events: none; }
-  .cal-mois { font-family: 'Playfair Display', serif; font-size: .98rem; text-align: center; }
-  .cal-jours-semaine {
-    display: grid; grid-template-columns: repeat(7, 1fr);
-    text-align: center; margin-bottom: 3px;
-  }
-  .cal-jours-semaine span {
-    font-size: .66rem; color: var(--gris-txt);
-    text-transform: uppercase; font-weight: 500; padding: 3px 0;
-  }
-  .cal-grille { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
-  .jour {
-    aspect-ratio: 1;
-    display: flex; align-items: center; justify-content: center;
-    border-radius: 6px; font-size: .8rem;
-    cursor: pointer; transition: all .15s; user-select: none;
-  }
-  .jour:hover:not(.bloque):not(.passe) { background: var(--gris); }
-  .jour.passe    { color: var(--gris-txt); opacity: .55; cursor: default; }
-  .jour.bloque   { background: #f0ece6; color: #b8afa0; cursor: not-allowed;
-                   text-decoration: line-through; }
-  .jour.arrive   { background: var(--bleu); color: white; border-radius: 6px 0 0 6px; font-weight: 600; text-decoration: none; }
-  .jour.depart   { background: var(--bleu); color: white; border-radius: 0 6px 6px 0; font-weight: 600; text-decoration: none; }
-  .jour.intervalle { background: #d6e4f0; color: var(--bleu); border-radius: 0; }
-  .jour.vide     { cursor: default; }
-  .cal-separateur { width: 1px; background: var(--gris); }
-  .cal-barre-bas {
-    display: flex; align-items: center; justify-content: space-between;
-    flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 10px;
-    border-top: 1px solid var(--gris); font-size: .74rem; color: #7a7060;
-  }
-  .cal-legende { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .cal-legende-item { display: inline-flex; align-items: center; gap: 4px; }
-  .cal-dot {
-    width: 11px; height: 11px; border-radius: 3px; display: inline-block;
-  }
-  .cal-dot.libre { background: #fff; border: 1px solid #c8bfb0; }
-  .cal-dot.bloque { background: #f0ece6; border: 1px solid #d5cdc0; }
-  .cal-dot.sel { background: var(--bleu); }
-  .btn-reset-dates {
-    background: none; border: 1px solid var(--gris); color: var(--bleu);
-    padding: 5px 10px; border-radius: 6px; font-size: .74rem; font-weight: 500;
-    cursor: pointer; display: none; font-family: 'DM Sans', sans-serif;
-  }
-  .btn-reset-dates:hover { background: var(--fond); border-color: var(--bleu-clair); }
-  .cal-erreur-box {
-    text-align: center; padding: 18px 12px;
-    background: #fdecea; color: var(--rouge); border-radius: 8px; font-size: .88rem;
-  }
-  .btn-retry {
-    margin-top: 10px; padding: 9px 16px; border: none; border-radius: 7px;
-    background: var(--bleu); color: #fff; font-family: 'DM Sans', sans-serif;
-    font-size: .85rem; font-weight: 500; cursor: pointer;
-  }
-  .btn-retry:hover { background: var(--bleu-clair); }
-  @media (max-width: 640px) {
-    body { padding: 12px 10px 24px; }
-    .carte { padding: 14px; }
-    .double-cal { flex-direction: column; gap: 0; }
-    .cal-separateur, #calDroit { display: none; }
-    .cal-nav-mobile-only { visibility: visible !important; pointer-events: auto !important; }
-    .cal-header button { min-width: 44px; min-height: 44px; }
-    .jour { min-height: 40px; font-size: .86rem; }
-  }
-
-  /* ── Loader ── */
-  .loader { text-align: center; padding: 20px; color: var(--gris-txt); font-size: .9rem; }
-  .spinner {
-    display: inline-block; width: 16px; height: 16px;
-    border: 2px solid var(--gris); border-top-color: var(--bleu-clair);
-    border-radius: 50%; animation: spin .7s linear infinite;
-    vertical-align: middle; margin-right: 6px;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* ── Récap ── */
-  .recap { background: var(--bleu); color: white; border-radius: var(--radius);
-           padding: 16px 20px; margin-bottom: 16px; display: none; }
-  .recap.visible { display: block; }
-  .recap-ligne {
-    display: flex; justify-content: space-between;
-    padding: 4px 0; font-size: .88rem;
-    border-bottom: 1px solid rgba(255,255,255,.1);
-  }
-  .recap-ligne:last-child { border: none; }
-  .recap-total { font-size: 1.1rem; font-weight: 600; margin-top: 4px; color: var(--or); }
-  .recap-taxe  { font-size: .78rem; color: rgba(255,255,255,.6); margin-top: 2px; text-align: right; }
-
-  /* ── Formulaire ── */
-  .form-groupe { margin-bottom: 12px; }
-  .form-groupe label {
-    display: block; font-size: .78rem; font-weight: 500;
-    color: var(--bleu); margin-bottom: 4px;
-    text-transform: uppercase; letter-spacing: .05em;
-  }
-  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
-
-  /* ── Options ── */
-  .option-check {
-    display: flex; align-items: center; gap: 10px;
-    padding: 10px 12px;
-    border: 1.5px solid var(--gris);
-    border-radius: 8px; cursor: pointer;
-    transition: border-color .2s;
-    margin-bottom: 8px;
-  }
-  .option-check:hover { border-color: var(--bleu-clair); }
-  .option-check input[type="checkbox"] { width: 16px; height: 16px; flex-shrink: 0; cursor: pointer; }
-  .option-check label { cursor: pointer; font-size: .9rem; flex: 1; }
-  .option-check .prix-option { color: var(--or); font-weight: 500; font-size: .88rem; flex-shrink: 0; }
-
-  /* ── Stripe ── */
-  #stripe-button-container { margin-top: 10px; }
-  .btn-payer {
-    width: 100%; padding: 14px;
-    background: var(--bleu); color: white;
-    border: none; border-radius: 8px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 1rem; font-weight: 500;
-    cursor: pointer; transition: background .2s; margin-top: 10px;
-  }
-  .btn-payer:hover { background: var(--bleu-clair); }
-  .btn-payer:disabled { background: var(--gris-txt); cursor: not-allowed; }
-  .msg-erreur {
+  .page-erreur {
     background: #fdecea; color: var(--rouge);
-    padding: 10px 14px; border-radius: 8px;
-    font-size: .88rem; margin-top: 10px; display: none;
-  }
-  .msg-succes {
-    background: #e9f7ef; color: var(--vert);
-    padding: 14px; border-radius: 8px;
-    font-size: .95rem; text-align: center;
-    display: none; margin-top: 10px;
-  }
-  .etape { display: none; }
-  .etape.active { display: block; }
-
-  /* ── Infos calendrier & réassurance ── */
-  .cal-instruction {
-    text-align: center; font-size: .84rem;
-    color: #6d6456; margin-bottom: 12px;
-    padding: 6px 10px; border-radius: 6px; background: var(--fond);
-  }
-  .cal-instruction.alerte {
-    background: #fef3c7; color: #92400e; font-weight: 500;
-  }
-  .recap-promo { color: #86efac; font-weight: 500; }
-  .recap-inclus { color: rgba(255,255,255,.82); font-size: .82rem; }
-  .reassurance-box {
-    margin-top: 12px; padding: 12px 14px; border-radius: 8px;
-    background: var(--fond); border: 1px solid var(--gris);
-    font-size: .78rem; color: #5b5347; line-height: 1.5;
-  }
-  .reassurance-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-bottom: 6px;
-  }
-  @media (max-width: 480px) { .reassurance-grid { grid-template-columns: 1fr; } }
-  .reassurance-box a { color: var(--bleu-clair); text-decoration: underline; }
-  .rappel-payer {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 8px 12px; margin-bottom: 10px; border-radius: 8px;
-    background: #eef4fa; color: var(--bleu); font-size: .86rem; font-weight: 500;
+    border-radius: var(--radius); padding: 20px;
+    text-align: center; margin: 20px 0;
   }
 
-  /* ── Galerie : Mosaïque Airbnb sur Desktop (>=768px) + Carrousel Peek sur Mobile (<=767px) ── */
-  .galerie-wrap {
-    display: none;
-    background: var(--blanc);
-    border-radius: var(--radius);
-    box-shadow: var(--ombre);
-    padding: 0;
-    margin-bottom: 16px;
-    position: relative;
-    overflow: hidden;
+  /* ── TITRE & MÉTA ── */
+  .appt-titre { font-family: 'Playfair Display', serif; font-size: 1.55rem; color: var(--bleu); margin-bottom: 6px; line-height: 1.25; }
+  .appt-meta { color: var(--gris-txt); font-size: .88rem; margin-bottom: 16px; display: flex; align-items: center; gap: 0; flex-wrap: wrap; }
+  .appt-meta span { padding-right: 10px; }
+  .appt-meta span + span::before { content: "·"; padding-right: 10px; opacity: .45; }
+  .pill-promo {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    background: #fef3c7; color: #92400e; font-size: .74rem; font-weight: 600;
   }
+
+  /* ── GALERIE HYBRIDE : MOSAÏQUE PC (>=768px) + CARROUSEL PEEK MOBILE (<=767px) ── */
+  .galerie-wrap { display: none; margin-bottom: 18px; position: relative; }
   .galerie-wrap.visible { display: block; }
 
-  /* ── Desktop : Mosaïque 1 grande + 2×2 ── */
+  /* Desktop : mosaïque 1 grande à gauche + 2×2 à droite */
   .galerie-mosaique {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
+    grid-template-rows: 195px 195px;
     gap: 6px;
-    height: 340px;
     border-radius: var(--radius);
     overflow: hidden;
     position: relative;
     background: var(--blanc);
+    box-shadow: var(--ombre);
   }
-  .galerie-mosaique.n-1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
-  .galerie-mosaique.n-2 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
-  .galerie-mosaique.n-3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
-  .galerie-mosaique.n-4 { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
-  .mos-item {
-    position: relative;
-    overflow: hidden;
-    background: #e8e4dd;
-    cursor: zoom-in;
-  }
+  .galerie-mosaique.n-1 { grid-template-columns: 1fr; grid-template-rows: 360px; }
+  .galerie-mosaique.n-2 { grid-template-columns: 1fr 1fr; grid-template-rows: 340px; }
+  .galerie-mosaique.n-3 { grid-template-columns: 2fr 1fr; grid-template-rows: 185px 185px; }
+  .galerie-mosaique.n-4 { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 185px 185px; }
+  .mos-item { position: relative; overflow: hidden; background: var(--gris); cursor: zoom-in; }
   .mos-item.hero { grid-column: 1; grid-row: 1 / 3; }
   .galerie-mosaique.n-1 .mos-item.hero,
   .galerie-mosaique.n-2 .mos-item.hero { grid-row: 1; }
   .galerie-mosaique.n-4 .mos-item.span-2 { grid-column: 2 / 4; }
-  .mos-item img {
-    width: 100%; height: 100%; object-fit: cover; display: block;
-    transition: transform .25s ease, filter .2s ease;
-  }
+  .mos-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .28s ease, filter .2s ease; }
   .mos-item:hover img { transform: scale(1.03); filter: brightness(.95); }
-  .btn-voir-photos {
+  .btn-toutes-photos {
     position: absolute; bottom: 12px; right: 12px; z-index: 4;
-    background: rgba(255,255,255,.95); color: var(--bleu);
-    border: 1px solid rgba(26,60,94,.16); border-radius: 8px;
-    padding: 7px 14px; font-family: 'DM Sans', sans-serif;
-    font-size: .82rem; font-weight: 600; cursor: pointer;
-    box-shadow: 0 3px 12px rgba(0,0,0,.18);
+    background: rgba(255,255,255,.95); border: 1px solid rgba(26,60,94,.16);
+    border-radius: 8px; padding: 7px 14px;
+    font-family: 'DM Sans', sans-serif; font-size: .82rem; font-weight: 600;
+    color: var(--bleu); cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,.18);
     transition: background .15s, transform .15s;
   }
-  .btn-voir-photos:hover { background: #fff; transform: translateY(-1px); }
+  .btn-toutes-photos:hover { background: var(--blanc); transform: translateY(-1px); }
 
-  /* ── Mobile : Carrousel Peek (masqué sur Desktop) ── */
-  .galerie-mobile { display: none; }
+  /* Mobile : carrousel peek 74% */
+  .galerie-mobile {
+    display: none;
+    background: var(--blanc);
+    border-radius: var(--radius);
+    box-shadow: var(--ombre);
+    padding: 10px 0 8px;
+    overflow: hidden;
+  }
   .galerie-head {
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 14px 8px;
   }
-  .galerie-titre {
-    font-family: 'Playfair Display', serif;
-    font-size: .95rem; color: var(--bleu); font-weight: 600;
-  }
+  .galerie-titre { font-family: 'Playfair Display', serif; font-size: .95rem; color: var(--bleu); font-weight: 600; }
   .galerie-compteur {
     background: rgba(26,60,94,.10); color: var(--bleu);
-    font-size: .74rem; font-weight: 600;
-    padding: 3px 9px; border-radius: 999px;
+    font-size: .74rem; font-weight: 600; padding: 3px 9px; border-radius: 999px;
   }
-  .galerie-stage { position: relative; width: 100%; user-select: none; }
   .galerie-track {
     display: flex; align-items: center;
     overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
@@ -389,219 +125,456 @@
     transform: scale(.86); opacity: .82;
     cursor: pointer; z-index: 1;
   }
-  .galerie-slide.is-active {
-    transform: scale(1); opacity: 1; z-index: 3; cursor: zoom-in;
-  }
+  .galerie-slide.is-active { transform: scale(1); opacity: 1; z-index: 3; cursor: zoom-in; }
   .galerie-slide-inner {
-    width: 100%; height: 205px; border-radius: 16px;
-    overflow: hidden; background: #e8e4dd;
+    width: 100%; height: 210px; border-radius: 16px;
+    overflow: hidden; background: var(--gris);
     box-shadow: 0 10px 26px rgba(26,60,94,.18);
   }
-  .galerie-slide:not(.is-active) .galerie-slide-inner {
-    box-shadow: 0 4px 12px rgba(26,60,94,.08);
+  .galerie-slide:not(.is-active) .galerie-slide-inner { box-shadow: 0 4px 12px rgba(26,60,94,.08); }
+  .galerie-slide img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .galerie-hint { text-align: center; font-size: .72rem; color: var(--gris-txt); margin-top: 6px; padding: 0 12px; }
+
+  /* ── CARROUSEL PLEIN ÉCRAN ── */
+  .carrousel-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(10,16,26,.94); z-index: 3000;
+    align-items: center; justify-content: center; padding: 14px;
+    touch-action: pan-y;
   }
-  .galerie-slide img {
-    width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;
+  .carrousel-overlay.visible { display: flex; }
+  .carrousel-box { background: #11161f; border-radius: var(--radius); padding: 14px; width: 100%; max-width: 860px; }
+  .carrousel-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .carrousel-top span { color: rgba(255,255,255,.75); font-size: .84rem; font-weight: 500; }
+  .btn-fermer-car {
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);
+    color: #fff; border-radius: 6px; padding: 6px 12px;
+    font-size: .84rem; cursor: pointer; font-family: 'DM Sans', sans-serif;
   }
-  .galerie-nav {
+  .carrousel-img-wrap { position: relative; }
+  .carrousel-img { width: 100%; max-height: 72vh; object-fit: contain; border-radius: 8px; display: block; margin: 0 auto; }
+  .car-nav-btn {
     position: absolute; top: 50%; transform: translateY(-50%);
-    width: 38px; height: 38px; border-radius: 50%;
-    border: none; background: rgba(26,60,94,.76); color: #fff;
-    font-size: 1.25rem; line-height: 1; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: background .15s; z-index: 5;
+    background: rgba(26,60,94,.75); border: none; color: #fff;
+    font-size: 1.5rem; width: 42px; height: 42px; border-radius: 50%;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .2s;
   }
-  .galerie-nav:hover { background: var(--bleu); }
-  .galerie-nav.prev { left: 12px; }
-  .galerie-nav.next { right: 12px; }
-  .galerie-hint {
-    text-align: center; font-size: .72rem; color: var(--gris-txt);
-    margin-top: 6px; padding: 0 12px;
+  .car-nav-btn:hover { background: var(--bleu); }
+  .car-prev { left: 8px; }
+  .car-next { right: 8px; }
+  .car-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .car-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.32); border: none; cursor: pointer; padding: 0; }
+  .car-dot.actif { background: var(--or); }
+
+  /* ── CARTES INFO, POINTS FORTS, ÉQUIPEMENTS, DESCRIPTION, OSM, YT ── */
+  .carte { background: var(--blanc); border-radius: var(--radius); box-shadow: var(--ombre); padding: 18px 20px; margin-bottom: 14px; }
+  .carte h2 { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--bleu); margin-bottom: 12px; }
+  .infos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .infos-grid.single { grid-template-columns: 1fr; }
+  .points-liste { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .points-liste li { font-size: .88rem; padding: 7px 10px 7px 12px; background: var(--fond); border-radius: 6px; border-left: 3px solid var(--or); line-height: 1.4; }
+  .equip-grille { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; }
+  .equip-item { font-size: .84rem; display: flex; align-items: center; gap: 7px; padding: 4px 0; }
+  .equip-item::before { content: "✓"; color: var(--or); font-weight: 700; flex-shrink: 0; }
+  .desc-texte { font-size: .92rem; line-height: 1.65; font-weight: 500; }
+  .desc-suite { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--gris); font-size: .88rem; line-height: 1.7; }
+  .desc-suite.visible { display: block; }
+  .btn-lire-suite {
+    background: none; border: 1.5px solid var(--bleu); color: var(--bleu);
+    border-radius: 8px; padding: 7px 16px; font-family: 'DM Sans', sans-serif;
+    font-size: .84rem; font-weight: 500; cursor: pointer; margin-top: 10px; transition: all .2s;
   }
+  .btn-lire-suite:hover { background: var(--bleu); color: #fff; }
+  .osm-iframe { width: 100%; height: 280px; border: none; border-radius: 8px; display: block; margin-bottom: 8px; }
+  .osm-lien { font-size: .8rem; color: var(--bleu-clair); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+  .osm-lien:hover { text-decoration: underline; }
+  .yt-responsive { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; }
+  .yt-responsive iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+  .footer-legal {
+    text-align: center; padding: 22px 16px 16px;
+    font-size: .76rem; color: var(--gris-txt);
+    border-top: 1px solid var(--gris); margin-top: 20px;
+  }
+  .footer-legal a { color: var(--gris-txt); text-decoration: underline; }
+
+  /* ── BOUTON FLOTTANT RÉSERVER ── */
+  .btn-reserver-flottant {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    z-index: 1000; white-space: nowrap;
+    background: var(--bleu); color: #fff; border: none; border-radius: 50px;
+    padding: 15px 38px; font-family: 'DM Sans', sans-serif;
+    font-size: 1rem; font-weight: 600; cursor: pointer;
+    box-shadow: 0 6px 28px rgba(26,60,94,.38);
+    transition: background .2s, transform .15s; display: none;
+  }
+  .btn-reserver-flottant:hover { background: var(--bleu-clair); transform: translateX(-50%) translateY(-2px); }
+  .btn-prix-tag { color: var(--or); font-weight: 700; margin-left: 6px; }
+
+  /* ── MODALE RÉSERVATION (CHANTIER 1 INTÉGRÉ) ── */
+  .modale-resa-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(26,60,94,.58); z-index: 2000;
+    align-items: flex-start; justify-content: center;
+    overflow-y: auto; padding: 16px 12px;
+  }
+  .modale-resa-overlay.visible { display: flex; }
+  .modale-resa-box {
+    background: var(--fond); border-radius: var(--radius);
+    width: 100%; max-width: 680px; margin: auto; padding: 16px;
+  }
+  .modale-resa-entete {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--gris);
+  }
+  .modale-resa-entete h2 { font-family: 'Playfair Display', serif; font-size: 1.12rem; color: var(--bleu); }
+  .btn-fermer-modale-resa {
+    background: var(--blanc); border: 1.5px solid var(--gris); color: var(--bleu);
+    border-radius: 8px; padding: 6px 12px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: .86rem; font-weight: 500;
+  }
+  .btn-fermer-modale-resa:hover { background: var(--gris); }
+
+  .carte-m { background: var(--blanc); border-radius: var(--radius); box-shadow: var(--ombre); padding: 16px 18px; margin-bottom: 14px; }
+  .carte-m h2 { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--bleu); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .badge { background: var(--bleu); color: white; border-radius: 50%; width: 22px; height: 22px; font-family: 'DM Sans', sans-serif; font-size: .75rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  select, input[type="text"], input[type="email"], input[type="tel"], input[type="number"] {
+    width: 100%; padding: 11px 14px; border: 1.5px solid var(--gris);
+    border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 16px;
+    color: var(--bleu); background: var(--fond); transition: border-color .2s; appearance: none;
+  }
+  select:focus, input:focus { outline: none; border-color: var(--bleu-clair); }
+  .select-wrapper { position: relative; }
+  .select-wrapper::after { content: "▾"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--gris-txt); }
+
+  .stepper { display: flex; align-items: center; gap: 8px; }
+  .stepper-btn {
+    width: 42px; height: 42px; flex-shrink: 0;
+    border: 1.5px solid var(--gris); border-radius: 8px;
+    background: var(--blanc); color: var(--bleu);
+    font-size: 1.25rem; font-weight: 600; line-height: 1;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .stepper-btn:hover { border-color: var(--bleu-clair); background: var(--fond); }
+  .stepper input[type="number"] { text-align: center; font-weight: 600; padding: 9px 6px; -moz-appearance: textfield; }
+  .stepper input[type="number"]::-webkit-inner-spin-button,
+  .stepper input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .double-cal { display: flex; flex-direction: row; gap: 16px; width: 100%; }
+  .double-cal > div:not(.cal-sep) { flex: 1; min-width: 0; }
+  .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .cal-header button {
+    background: var(--fond); border: 1px solid var(--gris); cursor: pointer;
+    font-size: 1.2rem; color: var(--bleu); min-width: 40px; min-height: 40px;
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  }
+  .cal-header button:hover { background: var(--gris); }
+  .cal-nav-mobile-only, .cal-nav-desktop-only { visibility: hidden; pointer-events: none; }
+  .cal-mois { font-family: 'Playfair Display', serif; font-size: .96rem; text-align: center; }
+  .cal-jours-sem { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; margin-bottom: 3px; }
+  .cal-jours-sem span { font-size: .64rem; color: var(--gris-txt); text-transform: uppercase; font-weight: 500; padding: 3px 0; }
+  .cal-grille { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .jour { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: .8rem; cursor: pointer; transition: all .15s; user-select: none; }
+  .jour:hover:not(.bloque):not(.passe) { background: var(--gris); }
+  .jour.passe { color: var(--gris-txt); opacity: .55; cursor: default; }
+  .jour.bloque { background: #f0ece6; color: #b8afa0; cursor: not-allowed; text-decoration: line-through; }
+  .jour.arrive { background: var(--bleu); color: white; border-radius: 6px 0 0 6px; font-weight: 600; text-decoration: none; }
+  .jour.depart { background: var(--bleu); color: white; border-radius: 0 6px 6px 0; font-weight: 600; text-decoration: none; }
+  .jour.intervalle { background: #d6e4f0; color: var(--bleu); border-radius: 0; }
+  .jour.vide { cursor: default; }
+  .jour.depart-possible { background: linear-gradient(135deg,#f0ece6 50%,#ffffff 50%); color: var(--bleu); cursor: pointer; border: 1px dashed var(--gris-txt); }
+  .cal-sep { width: 1px; background: var(--gris); }
+  .cal-instruction { text-align: center; font-size: .84rem; color: #6d6456; margin-bottom: 10px; padding: 6px 10px; border-radius: 6px; background: var(--fond); }
+  .cal-instruction.alerte { background: #fef3c7; color: #92400e; font-weight: 500; }
+  .cal-barre-bas { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--gris); font-size: .74rem; color: #7a7060; }
+  .cal-legende { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .cal-legende-item { display: inline-flex; align-items: center; gap: 4px; }
+  .cal-dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+  .cal-dot.libre { background: #fff; border: 1px solid #c8bfb0; }
+  .cal-dot.bloque { background: #f0ece6; border: 1px solid #d5cdc0; }
+  .cal-dot.sel { background: var(--bleu); }
+  .btn-reset-dates { background: none; border: 1px solid var(--gris); color: var(--bleu); padding: 5px 10px; border-radius: 6px; font-size: .74rem; font-weight: 500; cursor: pointer; display: none; font-family: 'DM Sans', sans-serif; }
+  .cal-erreur-box { text-align: center; padding: 16px 12px; background: #fdecea; color: var(--rouge); border-radius: 8px; font-size: .88rem; }
+  .btn-retry { margin-top: 10px; padding: 9px 16px; border: none; border-radius: 7px; background: var(--bleu); color: #fff; font-family: 'DM Sans', sans-serif; font-size: .85rem; font-weight: 500; cursor: pointer; }
+
+  .loader { text-align: center; padding: 20px; color: var(--gris-txt); font-size: .9rem; }
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--gris); border-top-color: var(--bleu-clair); border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .recap { background: var(--bleu); color: white; border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; display: none; }
+  .recap.visible { display: block; }
+  .recap-ligne { display: flex; justify-content: space-between; padding: 4px 0; font-size: .88rem; border-bottom: 1px solid rgba(255,255,255,.1); gap: 8px; }
+  .recap-ligne:last-child { border: none; }
+  .recap-promo { color: #86efac; font-weight: 500; }
+  .recap-inclus { color: rgba(255,255,255,.82); font-size: .82rem; }
+  .recap-total { font-size: 1.1rem; font-weight: 600; margin-top: 4px; color: var(--or); }
+  .recap-taxe { font-size: .76rem; color: rgba(255,255,255,.68); margin-top: 3px; text-align: right; }
+
+  .form-groupe { margin-bottom: 12px; }
+  .form-groupe label { display: block; font-size: .76rem; font-weight: 600; color: var(--bleu); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .option-check { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1.5px solid var(--gris); border-radius: 8px; cursor: pointer; margin-bottom: 6px; }
+  .option-check input[type="checkbox"] { width: 18px; height: 18px; flex-shrink: 0; cursor: pointer; }
+  .option-check label { cursor: pointer; font-size: .9rem; flex: 1; }
+  .option-check .prix-option { color: var(--or); font-weight: 600; font-size: .88rem; flex-shrink: 0; }
+
+  .rappel-payer { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; margin-bottom: 10px; border-radius: 8px; background: #eef4fa; color: var(--bleu); font-size: .86rem; font-weight: 500; }
+  .btn-payer { width: 100%; padding: 14px; background: var(--bleu); color: white; border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background .2s; margin-top: 8px; }
+  .btn-payer:hover { background: var(--bleu-clair); }
+  .btn-payer:disabled { background: var(--gris-txt); cursor: not-allowed; }
+  .reassurance-box { margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: var(--fond); border: 1px solid var(--gris); font-size: .78rem; color: #5b5347; line-height: 1.5; }
+  .reassurance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-bottom: 6px; }
+  .reassurance-box a { color: var(--bleu-clair); text-decoration: underline; }
+  .msg-erreur { background: #fdecea; color: var(--rouge); padding: 10px 14px; border-radius: 8px; font-size: .88rem; margin-top: 10px; display: none; }
+  .msg-succes { background: #e9f7ef; color: var(--vert); padding: 14px; border-radius: 8px; font-size: .94rem; text-align: center; display: none; margin-top: 10px; }
+  .etape { display: none; }
+  .etape.active { display: block; }
+
+  /* ── RESPONSIVE MOBILE (<= 767px) ── */
   @media (max-width: 767px) {
-    .galerie-wrap { padding: 10px 0 8px; }
+    body { padding-bottom: 92px; }
+    .page { padding: 12px 12px 0; }
+    .appt-titre { font-size: 1.28rem; }
     .galerie-mosaique { display: none; }
     .galerie-mobile { display: block; }
+    .infos-grid { grid-template-columns: 1fr; }
+    .equip-grille { grid-template-columns: 1fr; }
+    .osm-iframe { height: 220px; }
+    .btn-reserver-flottant { width: calc(100% - 28px); text-align: center; padding: 14px 20px; }
   }
-
-  .lightbox {
-    position: fixed; inset: 0; z-index: 9999;
-    background: rgba(15, 23, 35, .92);
-    display: none; align-items: center; justify-content: center;
-    padding: 16px; touch-action: pan-y;
-  }
-  .lightbox.open { display: flex; }
-  .lightbox img {
-    max-width: 94vw; max-height: 84vh; border-radius: 10px;
-    object-fit: contain; box-shadow: 0 10px 40px rgba(0,0,0,.5);
-  }
-  .lightbox-close {
-    position: fixed; top: 14px; right: 16px;
-    width: 42px; height: 42px; border-radius: 50%;
-    border: 1px solid rgba(255,255,255,.3); background: rgba(26,60,94,.85);
-    color: #fff; font-size: 1.2rem; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .lightbox-counter {
-    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-    color: #fff; font-size: .85rem; font-weight: 500;
-    background: rgba(26,60,94,.8); padding: 5px 12px; border-radius: 999px;
+  @media (max-width: 640px) {
+    .modale-resa-overlay { padding: 10px 8px; }
+    .modale-resa-box { padding: 12px; }
+    .carte-m { padding: 14px; }
+    .form-row, .reassurance-grid { grid-template-columns: 1fr; }
+    .double-cal { flex-direction: column; gap: 0; }
+    .cal-sep, #calDroit { display: none; }
+    .cal-nav-mobile-only { visibility: visible !important; pointer-events: auto !important; }
+    .cal-header button { min-width: 44px; min-height: 44px; }
+    .jour { min-height: 40px; font-size: .86rem; }
   }
 </style>
 </head>
 <body>
 
-<h1 class="titre-widget">Réserver votre séjour</h1>
-<p class="sous-titre">Paiement sécurisé · Confirmation instantanée</p>
-
-<!-- NOM APPARTEMENT (affiché si mode single) -->
-<div id="nomApptBanner" style="display:none;text-align:center;font-family:'Playfair Display',serif;font-size:1rem;color:#1a3c5e;margin-bottom:14px;"></div>
-
-<!-- GALERIE PHOTOS : MOSAÏQUE DESKTOP + CARROUSEL PEEK MOBILE (masqué si 0 photo) -->
-<div class="galerie-wrap" id="galerieWrap">
-  <!-- Desktop : mosaïque Airbnb (1 grande à gauche + 2×2 à droite) -->
-  <div class="galerie-mosaique" id="galerieMosaique"></div>
-  <!-- Mobile : carrousel peek 74% -->
-  <div class="galerie-mobile">
-    <div class="galerie-head">
-      <span class="galerie-titre">Photos du logement</span>
-      <span class="galerie-compteur" id="galerieCompteur">1 / 1</span>
-    </div>
-    <div class="galerie-stage" id="galerieStage">
-      <div class="galerie-track" id="galerieTrack"></div>
-    </div>
-    <div class="galerie-hint">Glissez pour parcourir · Touchez une photo pour l'agrandir</div>
-  </div>
-</div>
-
-<!-- LIGHTBOX PLEIN ÉCRAN -->
-<div class="lightbox" id="lightbox" onclick="fermerLightbox()">
-  <button type="button" class="lightbox-close" onclick="fermerLightbox()" aria-label="Fermer">✕</button>
-  <button type="button" class="galerie-nav prev" id="lbPrev" onclick="event.stopPropagation();changerPhoto(-1)" aria-label="Photo précédente">&#8249;</button>
-  <img id="lightboxImg" src="" alt="Photo agrandie" onclick="event.stopPropagation()">
-  <button type="button" class="galerie-nav next" id="lbNext" onclick="event.stopPropagation();changerPhoto(1)" aria-label="Photo suivante">&#8250;</button>
-  <div class="lightbox-counter" id="lightboxCounter">1 / 1</div>
-</div>
-
-<!-- ÉTAPE 1 : Choix (affiché seulement si mode multi) -->
-<div class="carte etape active" id="etape1" style="display:none">
-  <h2><span class="badge">1</span> Choisissez votre logement</h2>
-  <div class="select-wrapper">
-    <select id="selectAppt">
-      <option value="">Chargement…</option>
-    </select>
-  </div>
-</div>
-
-<!-- ÉTAPE 2 : Calendrier double -->
-<div class="carte etape" id="etape2">
-  <h2><span class="badge" id="badgeCal">1</span> Sélectionnez vos dates</h2>
-  <p class="cal-instruction" id="calInstruction">Sélectionnez votre date d'arrivée</p>
-  <div id="zoneCalendrier">
-    <div class="loader"><span class="spinner"></span>Chargement des disponibilités…</div>
-  </div>
-  <div class="cal-barre-bas">
-    <div class="cal-legende">
-      <span class="cal-legende-item"><span class="cal-dot libre"></span>Disponible</span>
-      <span class="cal-legende-item"><span class="cal-dot bloque"></span>Indisponible</span>
-      <span class="cal-legende-item"><span class="cal-dot sel"></span>Sélection</span>
-    </div>
-    <button type="button" class="btn-reset-dates" id="btnResetDates" onclick="reinitialiserDates()">✕ Effacer les dates</button>
-  </div>
-</div>
-
-<!-- ÉTAPE 3 : Options -->
-<div class="carte etape" id="etape3">
-  <h2><span class="badge" id="badgeOptions">2</span> Options</h2>
-
-  <div class="select-wrapper form-groupe">
-    <label>🛏️ Grasse matinée</label>
-    <select id="selectGrasse" onchange="majTotal()">
-      <option value="0">Non merci</option>
-      <option value="10">Départ entre 10h–12h (+10 €)</option>
-      <option value="15">Départ entre 12h–14h (+15 €)</option>
-    </select>
+<!-- ═══════════════════════════════════════════
+     PAGE LOGEMENT COMPLÈTE
+     ═══════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-loader" id="page-loader">
+    <span class="spinner"></span>Chargement…
   </div>
 
-  <div class="option-check">
-    <input type="checkbox" id="checkAnimal" onchange="majTotal()">
-    <label for="checkAnimal">🐾 Animal de compagnie</label>
-    <span class="prix-option">+15 €</span>
-  </div>
-</div>
-
-<!-- Récapitulatif déplacé ici — après les options, avant les infos -->
-<div class="recap" id="recap">
-  <div class="recap-ligne"><span id="recapAppt">—</span><span></span></div>
-  <div class="recap-ligne"><span>Arrivée <small style="opacity:.75">(dès 15h)</small></span><span id="recapArrivee">—</span></div>
-  <div class="recap-ligne"><span>Départ <small style="opacity:.75">(jusqu'à 10h)</small></span><span id="recapDepart">—</span></div>
-  <div class="recap-ligne"><span id="recapNuits">—</span><span id="recapPrixNuits">—</span></div>
-  <div class="recap-ligne recap-promo" id="recapPromoLigne" style="display:none"><span>⚡ Remise dernière minute</span><span id="recapPromoMontant">—</span></div>
-  <div class="recap-ligne recap-inclus"><span>✨ Ménage, draps &amp; serviettes</span><span>Inclus (0 €)</span></div>
-  <div class="recap-ligne recap-inclus"><span>🏷️ Frais de plateforme (tarif direct)</span><span>0 €</span></div>
-  <div class="recap-ligne" id="recapGrasseLigne" style="display:none"><span id="recapGrasseLabel">—</span><span id="recapGrassePrix">—</span></div>
-  <div class="recap-ligne" id="recapAnimalLigne" style="display:none"><span>🐾 Animal de compagnie</span><span>15 €</span></div>
-  <div class="recap-ligne" id="recapTaxeLigne"><span>🏛️ Taxe de séjour</span><span id="recapTaxe">—</span></div>
-  <div class="recap-ligne recap-total"><span>Total à régler</span><span id="recapTotal">—</span></div>
-  <div class="recap-taxe" id="recapTaxeDetail"></div>
-</div>
-
-<!-- ÉTAPE 4 : Informations voyageur -->
-<div class="carte etape" id="etape4">
-  <h2><span class="badge" id="badgeInfo">3</span> Vos informations</h2>
-
-  <div class="form-row">
-    <div class="form-groupe">
-      <label for="inputNom">Prénom et nom</label>
-      <input type="text" id="inputNom" autocomplete="name" placeholder="ex : Marie Dupont">
-    </div>
-    <div class="form-groupe">
-      <label for="inputTel">Téléphone</label>
-      <input type="tel" id="inputTel" autocomplete="tel" inputmode="tel" placeholder="ex : 06 12 34 56 78">
-    </div>
+  <div id="page-erreur" class="page-erreur" style="display:none">
+    ⚠️ Impossible de charger les informations du logement.<br>
+    <button type="button" class="btn-retry" onclick="initialiserPage()">🔄 Réessayer</button>
   </div>
 
-  <div class="form-row">
-    <div class="form-groupe">
-      <label for="inputEmail">Email</label>
-      <input type="email" id="inputEmail" autocomplete="email" inputmode="email" placeholder="ex : marie@email.com">
-    </div>
-    <div class="form-groupe">
-      <label for="inputPersonnes">Nombre d'adultes</label>
-      <div class="stepper">
-        <button type="button" class="stepper-btn" onclick="ajusterVoyageurs('inputPersonnes', -1, 1, 10)" aria-label="Retirer un adulte">−</button>
-        <input type="number" id="inputPersonnes" min="1" max="10" value="1" oninput="majTotal()">
-        <button type="button" class="stepper-btn" onclick="ajusterVoyageurs('inputPersonnes', 1, 1, 10)" aria-label="Ajouter un adulte">+</button>
+  <div id="page-appt" style="display:none">
+    <!-- TITRE + MÉTA -->
+    <h1 class="appt-titre" id="appt-nom"></h1>
+    <div class="appt-meta" id="appt-meta"></div>
+
+    <!-- GALERIE HYBRIDE (Mosaïque PC + Carrousel Peek Mobile) -->
+    <div class="galerie-wrap" id="galerieWrap">
+      <div class="galerie-mosaique" id="galerieMosaique"></div>
+      <div class="galerie-mobile">
+        <div class="galerie-head">
+          <span class="galerie-titre">Photos du logement</span>
+          <span class="galerie-compteur" id="galerieCompteur">1 / 1</span>
+        </div>
+        <div class="galerie-track" id="galerieTrack"></div>
+        <div class="galerie-hint">Glissez pour parcourir · Touchez une photo pour l'agrandir</div>
       </div>
     </div>
-  </div>
 
-  <div class="form-groupe">
-    <label for="inputEnfants">Mineurs (-18 ans) <span style="font-size:.75rem;color:#9a9080;text-transform:none;font-weight:400;">— exonérés de taxe de séjour</span></label>
-    <div class="stepper" style="max-width:220px;">
-      <button type="button" class="stepper-btn" onclick="ajusterVoyageurs('inputEnfants', -1, 0, 10)" aria-label="Retirer un mineur">−</button>
-      <input type="number" id="inputEnfants" min="0" max="10" value="0" oninput="majTotal()">
-      <button type="button" class="stepper-btn" onclick="ajusterVoyageurs('inputEnfants', 1, 0, 10)" aria-label="Ajouter un mineur">+</button>
-    </div>
-    <div class="aide" id="aideVoyageurs" style="color:#c0392b;display:none;margin-top:6px;font-size:.82rem;">⚠️ Au moins 1 adulte est requis pour effectuer une réservation.</div>
-  </div>
+    <!-- POINTS FORTS + ÉQUIPEMENTS -->
+    <div class="infos-grid" id="infos-grid"></div>
 
-  <div id="stripe-button-container"></div>
-  <div class="msg-erreur" id="msgErreur">Merci de remplir tous les champs avant de payer.</div>
-  <div class="msg-succes" id="msgSucces">
-    ✅ <strong>Paiement confirmé !</strong><br>
-    <span id="msgSuccesDetail" style="display:inline-block;margin-top:4px;font-size:.88rem;color:#1e6b3e;">Un email de confirmation vous a été envoyé.</span>
-    <div id="msgSuccesRef" style="margin-top:6px;font-size:.8rem;color:#4a5568;"></div>
-    <div style="background:#fff3cd;border-radius:8px;padding:14px;margin-top:12px;color:#856404;font-size:.88rem;text-align:left;">
-      ⚠️ <strong>Dernière étape obligatoire : dépôt de caution</strong><br>
-      Pour recevoir automatiquement vos codes d'accès le jour de votre arrivée, validez votre empreinte de caution sécurisée via Swikly.<br>
-      <small style="opacity:.85">Simple pré-autorisation bancaire : aucun débit sauf en cas de dommages constatés.</small>
+    <!-- DESCRIPTION -->
+    <div class="carte" id="desc-carte" style="display:none">
+      <h2>Description</h2>
+      <p class="desc-texte" id="desc-accroche"></p>
+      <div class="desc-suite" id="desc-suite"></div>
+      <button type="button" class="btn-lire-suite" id="btn-lire" onclick="toggleDesc()" style="display:none">Lire la suite ↓</button>
     </div>
-    <a id="btnSwiklyLien" href="https://v2.swik.link/yy31DDO" target="_blank" rel="noopener" style="
-      display:block;margin-top:12px;padding:13px;
-      background:#1a3c5e;color:white;text-align:center;
-      border-radius:8px;text-decoration:none;font-weight:600;font-size:.95rem;
-    "><span id="btnSwiklyMontant">🔒 Déposer ma caution de 300 €</span></a>
+
+    <!-- CARTE OSM -->
+    <div class="carte" id="osm-zone" style="display:none">
+      <h2>📍 Localisation</h2>
+      <iframe id="osm-iframe" class="osm-iframe" loading="lazy"></iframe>
+      <a id="osm-lien" href="#" target="_blank" rel="noopener" class="osm-lien">↗ Ouvrir dans OpenStreetMap</a>
+    </div>
+
+    <!-- VIDÉO YOUTUBE -->
+    <div class="carte" id="yt-zone" style="display:none">
+      <h2 id="yt-titre" style="margin-bottom:14px">🎬 Découvrez la destination</h2>
+      <div class="yt-responsive">
+        <iframe id="yt-iframe" allowfullscreen
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+      </div>
+    </div>
+
+    <!-- PIED DE PAGE -->
+    <div class="footer-legal">
+      <a href="https://sites.google.com/view/escales-baie-armor/questions-fr%C3%A9quentes/mentions-l%C3%A9gales-cgv"
+         target="_blank" rel="noopener">Mentions légales &amp; CGV</a>
+      &nbsp;·&nbsp; Paiements sécurisés Stripe &amp; Cautions Swikly &nbsp;·&nbsp; Escales Baie d'Armor
+    </div>
+  </div>
+</div>
+
+<!-- BOUTON FLOTTANT RÉSERVER -->
+<button type="button" class="btn-reserver-flottant" id="btn-reserver" onclick="ouvrirModaleResa()">
+  🔒 Réserver<span class="btn-prix-tag" id="btn-prix" style="display:none"></span>
+</button>
+
+<!-- ═══════════════════════════════════════════
+     CARROUSEL PLEIN ÉCRAN (LIGHTBOX)
+     ═══════════════════════════════════════════ -->
+<div class="carrousel-overlay" id="carrousel-overlay">
+  <div class="carrousel-box">
+    <div class="carrousel-top">
+      <span id="car-compteur">1 / 1</span>
+      <button type="button" class="btn-fermer-car" onclick="fermerCarrousel()">✕ Fermer</button>
+    </div>
+    <div class="carrousel-img-wrap">
+      <img class="carrousel-img" id="car-img" src="" alt="Photo de l'appartement">
+      <button type="button" class="car-nav-btn car-prev" id="carPrev" onclick="navCar(-1)" aria-label="Précédent">&#8249;</button>
+      <button type="button" class="car-nav-btn car-next" id="carNext" onclick="navCar(1)" aria-label="Suivant">&#8250;</button>
+    </div>
+    <div class="car-dots" id="car-dots"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MODALE RÉSERVATION (CHANTIER 1)
+     ═══════════════════════════════════════════ -->
+<div class="modale-resa-overlay" id="modale-resa">
+  <div class="modale-resa-box">
+    <div class="modale-resa-entete">
+      <h2>Votre réservation</h2>
+      <button type="button" class="btn-fermer-modale-resa" onclick="fermerModaleResa()">✕ Fermer</button>
+    </div>
+
+    <!-- Étape 1 : mode multi -->
+    <div class="carte-m etape active" id="etape1" style="display:none">
+      <h2><span class="badge">1</span> Choisissez votre logement</h2>
+      <div class="select-wrapper">
+        <select id="selectAppt"><option value="">Chargement…</option></select>
+      </div>
+    </div>
+
+    <!-- Étape 2 : calendrier -->
+    <div class="carte-m etape" id="etape2">
+      <h2><span class="badge" id="badgeCal">1</span> Sélectionnez vos dates</h2>
+      <p class="cal-instruction" id="calInstruction">Sélectionnez votre date d'arrivée</p>
+      <div id="zoneCalendrier">
+        <div class="loader"><span class="spinner"></span>Chargement des disponibilités…</div>
+      </div>
+      <div class="cal-barre-bas">
+        <div class="cal-legende">
+          <span class="cal-legende-item"><span class="cal-dot libre"></span>Disponible</span>
+          <span class="cal-legende-item"><span class="cal-dot bloque"></span>Indisponible</span>
+          <span class="cal-legende-item"><span class="cal-dot sel"></span>Sélection</span>
+        </div>
+        <button type="button" class="btn-reset-dates" id="btnResetDates" onclick="reinitialiserDates()">✕ Effacer les dates</button>
+      </div>
+    </div>
+
+    <!-- Étape 3 : options -->
+    <div class="carte-m etape" id="etape3">
+      <h2><span class="badge" id="badgeOptions">2</span> Options</h2>
+      <div class="select-wrapper form-groupe">
+        <label>🛏️ Grasse matinée</label>
+        <select id="selectGrasse" onchange="majTotal()">
+          <option value="0">Non merci</option>
+          <option value="10">Départ entre 10h–12h (+10 €)</option>
+          <option value="15">Départ entre 12h–14h (+15 €)</option>
+        </select>
+      </div>
+      <div class="option-check">
+        <input type="checkbox" id="checkAnimal" onchange="majTotal()">
+        <label for="checkAnimal">🐾 Animal de compagnie</label>
+        <span class="prix-option">+15 €</span>
+      </div>
+    </div>
+
+    <!-- Récapitulatif -->
+    <div class="recap" id="recap">
+      <div class="recap-ligne"><span id="recapAppt">—</span><span></span></div>
+      <div class="recap-ligne"><span>Arrivée <small style="opacity:.75">(dès 15h)</small></span><span id="recapArrivee">—</span></div>
+      <div class="recap-ligne"><span>Départ <small style="opacity:.75">(jusqu'à 10h)</small></span><span id="recapDepart">—</span></div>
+      <div class="recap-ligne"><span id="recapNuits">—</span><span id="recapPrixNuits">—</span></div>
+      <div class="recap-ligne recap-promo" id="recapPromoLigne" style="display:none"><span>⚡ Remise dernière minute</span><span id="recapPromoMontant">—</span></div>
+      <div class="recap-ligne recap-inclus"><span>✨ Ménage, draps &amp; serviettes</span><span>Inclus (0 €)</span></div>
+      <div class="recap-ligne recap-inclus"><span>🏷️ Frais de plateforme (tarif direct)</span><span>0 €</span></div>
+      <div class="recap-ligne" id="recapGrasseLigne" style="display:none"><span id="recapGrasseLabel">—</span><span id="recapGrassePrix">—</span></div>
+      <div class="recap-ligne" id="recapAnimalLigne" style="display:none"><span>🐾 Animal de compagnie</span><span>15 €</span></div>
+      <div class="recap-ligne"><span>🏛️ Taxe de séjour</span><span id="recapTaxe">—</span></div>
+      <div class="recap-ligne recap-total"><span>Total à régler</span><span id="recapTotal">—</span></div>
+      <div class="recap-taxe" id="recapTaxeDetail"></div>
+    </div>
+
+    <!-- Étape 4 : infos voyageur + paiement -->
+    <div class="carte-m etape" id="etape4">
+      <h2><span class="badge" id="badgeInfo">3</span> Vos informations</h2>
+      <div class="form-row">
+        <div class="form-groupe">
+          <label for="inputNom">Prénom et nom</label>
+          <input type="text" id="inputNom" autocomplete="name" placeholder="ex : Marie Dupont">
+        </div>
+        <div class="form-groupe">
+          <label for="inputTel">Téléphone</label>
+          <input type="tel" id="inputTel" autocomplete="tel" inputmode="tel" placeholder="ex : 06 12 34 56 78">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-groupe">
+          <label for="inputEmail">Email</label>
+          <input type="email" id="inputEmail" autocomplete="email" inputmode="email" placeholder="ex : marie@email.com">
+        </div>
+        <div class="form-groupe">
+          <label for="inputPersonnes">Nombre d'adultes</label>
+          <div class="stepper">
+            <button type="button" class="stepper-btn" onclick="ajusterVoyageurs('inputPersonnes', -1, 1, 10)" aria-label="Retirer un adulte">−</button>
+            <input type="number" id="inputPersonnes" min="1" max="10" value="1" oninput="majTotal()">
+            <button type="button" class="stepper-btn" onclick="ajusterVoyageurs('inputPersonnes', 1, 1, 10)" aria-label="Ajouter un adulte">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="form-groupe">
+        <label for="inputEnfants">
+          Mineurs (-18 ans)
+          <span style="font-size:.74rem;color:var(--gris-txt);text-transform:none;font-weight:400;letter-spacing:0"> — exonérés de taxe de séjour</span>
+        </label>
+        <div class="stepper" style="max-width:220px;">
+          <button type="button" class="stepper-btn" onclick="ajusterVoyageurs('inputEnfants', -1, 0, 10)" aria-label="Retirer un mineur">−</button>
+          <input type="number" id="inputEnfants" min="0" max="10" value="0" oninput="majTotal()">
+          <button type="button" class="stepper-btn" onclick="ajusterVoyageurs('inputEnfants', 1, 0, 10)" aria-label="Ajouter un mineur">+</button>
+        </div>
+        <div id="aideVoyageurs" style="color:var(--rouge);font-size:.82rem;margin-top:6px;display:none">
+          ⚠️ Au moins 1 adulte est requis pour effectuer une réservation.
+        </div>
+      </div>
+
+      <div id="stripe-button-container"></div>
+      <div class="msg-erreur" id="msgErreur">Merci de remplir tous les champs avant de payer.</div>
+      <div class="msg-succes" id="msgSucces">
+        ✅ <strong>Paiement confirmé !</strong><br>
+        <span id="msgSuccesDetail" style="display:inline-block;margin-top:4px;font-size:.88rem;color:#1e6b3e;">Un email de confirmation vous a été envoyé.</span>
+        <div id="msgSuccesRef" style="margin-top:6px;font-size:.8rem;color:#4a5568;"></div>
+        <div style="background:#fff3cd;border-radius:8px;padding:14px;margin-top:12px;color:#856404;font-size:.88rem;text-align:left;">
+          ⚠️ <strong>Dernière étape obligatoire : dépôt de caution</strong><br>
+          Pour recevoir automatiquement vos codes d'accès le jour de votre arrivée, validez votre empreinte de caution sécurisée via Swikly.<br>
+          <small style="opacity:.85">Simple pré-autorisation bancaire : aucun débit sauf en cas de dommages constatés.</small>
+        </div>
+        <a id="btnSwiklyLien" href="https://v2.swik.link/yy31DDO" target="_blank" rel="noopener" style="display:block;margin-top:12px;padding:13px;background:#1a3c5e;color:white;text-align:center;border-radius:8px;text-decoration:none;font-weight:600;font-size:.95rem;">
+          <span id="btnSwiklyMontant">🔒 Déposer ma caution de 300 €</span>
+        </a>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -610,39 +583,20 @@
 //  CONFIGURATION
 // ============================================================
 const GAS_URL    = "https://script.google.com/macros/s/AKfycbwIAKkMlKJRPa8Ue8KJjK8p168YRiW6nkSklOFFFZLp-9S7UcmQIFHtx0WX37Rskkd_/exec";
-const SWIKLY_URL = "https://v2.swik.link/yy31DDO"; // Fallback si non configuré dans l'admin
-// ⚠️ La clé Stripe publique est chargée depuis l'admin (stripePub) — ne pas mettre de clé ici
+const SWIKLY_URL = "https://v2.swik.link/yy31DDO";
+const CGV_URL    = "https://sites.google.com/view/escales-baie-armor/questions-fr%C3%A9quentes/mentions-l%C3%A9gales-cgv";
 
-// ── MODE SINGLE APPARTEMENT ──
-// Mets l'id de l'appartement ici pour ne plus afficher le menu déroulant
-// Ex: const APPT_ID = "Baratoux";  ← pour la page du 1er appartement
-// Ex: const APPT_ID = "Charner3";  ← pour la page du 2ème appartement
-// Ex: const APPT_ID = null;     ← pour afficher le menu déroulant (multi)
 const APPT_ID = "Baratoux";
 
-// ── TAXE DE SÉJOUR Saint-Brieuc (défaut)
-const TAXE_CONFIG_DEFAULT = {
-  taux:     0.05,   // 5%
-  plafond:  4.90,   // €/nuit/personne (Saint-Brieuc)
-  tad:      0.10,   // +10% taxe départementale
-  ville:    "Saint-Brieuc"
-};
-
-// ── TAXE PAR APPARTEMENT (override si nécessaire, clé normalisée)
+// ── TAXE DE SÉJOUR (clé normalisée)
+const TAXE_CONFIG_DEFAULT = { taux: 0.05, plafond: 4.90, tad: 0.10, ville: "Saint-Brieuc" };
 const TAXE_CONFIG_PAR_APPT = {
-  "st_quay": {
-    taux:                 0.05,
-    plafond:              4.00,   // €/nuit/personne (Saint-Quay-Portrieux)
-    tad:                  0.10,
-    ville:                "Saint-Quay-Portrieux",
-    diviserParNbPersonnes: false  // Tarif direct par personne, pas divisé
-  }
+  "st_quay": { taux: 0.05, plafond: 4.00, tad: 0.10, ville: "Saint-Quay-Portrieux", diviserParNbPersonnes: false }
 };
 
 function normId(id) {
   return String(id || "").trim().replace(/[\s_]+/g, "_").toLowerCase();
 }
-
 function parseYMD(str) {
   if (!str) return null;
   const m = String(str).match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -651,68 +605,14 @@ function parseYMD(str) {
   return isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
 
-// Calcul exact nuit par nuit (identique à Code.js getPrixSaisonSansPromo / getPrixSaison)
-function getPrixNuitSansPromo(appt, dateRef) {
-  const d = new Date(dateRef.getFullYear(), dateRef.getMonth(), dateRef.getDate());
-  let prix = parseFloat(appt.prixNuit) || 55;
-
-  for (const s of (appt.saisons || [])) {
-    if (!s.debut || !s.fin || !s.pct) continue;
-    const debut = parseYMD(s.debut);
-    const fin = parseYMD(s.fin);
-    if (!debut || !fin) continue;
-    fin.setHours(23, 59, 59, 999);
-    if (d >= debut && d <= fin) {
-      const pct = parseFloat(s.pct) || 0;
-      prix = Math.round(prix * (s.type === "hausse" ? 1 + pct / 100 : 1 - pct / 100));
-      break;
-    }
-  }
-  return prix;
-}
-
-function getPrixNuit(appt, dateRef) {
-  const d = new Date(dateRef.getFullYear(), dateRef.getMonth(), dateRef.getDate());
-  let prix = getPrixNuitSansPromo(appt, d);
-
-  const promoJours = parseInt(appt.promoJours) || 0;
-  const promoPct = parseInt(appt.promoPct) || 0;
-  if (promoJours > 0 && promoPct > 0) {
-    const aujourd = new Date();
-    aujourd.setHours(0, 0, 0, 0);
-    const diffJours = Math.round((d - aujourd) / 86400000);
-    if (diffJours >= 0 && diffJours < promoJours) {
-      prix = Math.round(prix * (1 - promoPct / 100));
-    }
-  }
-  return prix;
-}
-
-function calculerPrixNuits(appt, debut, fin) {
-  const courant = new Date(debut.getFullYear(), debut.getMonth(), debut.getDate());
-  const limite  = new Date(fin.getFullYear(), fin.getMonth(), fin.getDate());
-  let total = 0;
-  let totalSansPromo = 0;
-  let nb = 0;
-  let minP = Infinity, maxP = -Infinity;
-  while (courant < limite) {
-    const pSans = getPrixNuitSansPromo(appt, courant);
-    const p = getPrixNuit(appt, courant);
-    totalSansPromo += pSans;
-    total += p;
-    if (p < minP) minP = p;
-    if (p > maxP) maxP = p;
-    courant.setDate(courant.getDate() + 1);
-    nb++;
-  }
-  const economiePromo = Math.max(0, totalSansPromo - total);
-  return { total, totalSansPromo, economiePromo, nb, uniforme: minP === maxP, prixUnitaire: minP };
-}
-
-// ── ÉTAT ──
+// ── ÉTAT
 let appartements = [];
 let apptSelectionne = null;
-let datesBloquees = new Set();
+let galeriePhotos = [];
+let galerieIndex = 0;
+let galerieScrollTimer = null;
+let nuitsOccupees = new Set();
+let arrivees = new Set();
 let dateArrivee = null;
 let dateDepart = null;
 let moisGauche = new Date(); moisGauche.setDate(1);
@@ -721,17 +621,13 @@ let moisDroit  = new Date(moisGauche.getFullYear(), moisGauche.getMonth() + 1, 1
 // ============================================================
 //  INIT
 // ============================================================
-async function initialiserWidget() {
-  const okAppts = await chargerAppartements();
-  if (!okAppts) {
-    afficherEtape("etape2");
-    document.getElementById("zoneCalendrier").innerHTML = `
-      <div class="cal-erreur-box">
-        ⚠️ Impossible de charger les informations du logement.<br>
-        Vérifiez votre connexion internet puis réessayez.<br>
-        <button type="button" class="btn-retry" onclick="initialiserWidget()">🔄 Réessayer</button>
-      </div>
-    `;
+async function initialiserPage() {
+  document.getElementById("page-erreur").style.display = "none";
+  document.getElementById("page-loader").style.display = "flex";
+  const ok = await chargerAppartements();
+  if (!ok) {
+    document.getElementById("page-loader").style.display = "none";
+    document.getElementById("page-erreur").style.display = "block";
     return;
   }
 
@@ -743,20 +639,13 @@ async function initialiserWidget() {
     const appt = appartements.find(a => normId(a.id) === normId(APPT_ID));
     if (appt) {
       apptSelectionne = appt;
-      document.getElementById("nomApptBanner").style.display = "block";
-      document.getElementById("nomApptBanner").textContent = appt.nom;
-      rendreGalerie(appt.photos || []);
+      afficherInfosAppt(appt);
       afficherEtape("etape2");
       const okDispo = await chargerDisponibilites(appt.id);
       if (okDispo) rendreDoubleCalendrier();
     } else {
-      afficherEtape("etape2");
-      document.getElementById("zoneCalendrier").innerHTML = `
-        <div class="cal-erreur-box">
-          ⚠️ Logement introuvable. Merci de rafraîchir la page.<br>
-          <button type="button" class="btn-retry" onclick="initialiserWidget()">🔄 Réessayer</button>
-        </div>
-      `;
+      document.getElementById("page-loader").style.display = "none";
+      document.getElementById("page-erreur").style.display = "block";
     }
   } else {
     document.getElementById("etape1").style.display = "block";
@@ -765,13 +654,327 @@ async function initialiserWidget() {
     document.getElementById("badgeOptions").textContent = "3";
     document.getElementById("badgeInfo").textContent = "4";
     document.getElementById("selectAppt").onchange = onApptChange;
+    document.getElementById("page-loader").style.display = "none";
+    document.getElementById("page-appt").style.display = "block";
+    document.getElementById("btn-reserver").style.display = "block";
   }
 }
 
-document.addEventListener("DOMContentLoaded", initialiserWidget);
+document.addEventListener("DOMContentLoaded", initialiserPage);
 
 // ============================================================
-//  CHARGEMENT
+//  AFFICHER LES INFOS DE L'APPARTEMENT
+// ============================================================
+function afficherInfosAppt(appt) {
+  document.getElementById("page-loader").style.display = "none";
+  document.getElementById("page-appt").style.display = "block";
+
+  const nom = appt.nom || "Appartement";
+  document.getElementById("appt-nom").textContent = nom;
+  document.title = nom + " — Escales Baie d'Armor";
+
+  document.getElementById("btn-reserver").style.display = "block";
+  const prixAppel = appt.prixAppel !== undefined ? appt.prixAppel : appt.prixNuit;
+  const prixEl = document.getElementById("btn-prix");
+  prixEl.textContent = ` · dès ${prixAppel} €/nuit`;
+  prixEl.style.display = "inline";
+
+  let desc = {};
+  try { desc = JSON.parse(appt.description || "{}"); } catch(e) {}
+
+  // Méta
+  const metaEl = document.getElementById("appt-meta");
+  const metaItems = [desc.ville, desc.type, desc.capacite].filter(Boolean);
+  let metaHtml = metaItems.length
+    ? metaItems.map(m => `<span>${m}</span>`).join("")
+    : `<span>À partir de <strong>${prixAppel} €/nuit</strong></span>`;
+  if (appt.promoActive && appt.promoPct > 0) {
+    metaHtml += `<span class="pill-promo">⚡ -${appt.promoPct}% dernière minute</span>`;
+  }
+  metaEl.innerHTML = metaHtml;
+
+  // Galerie hybride
+  rendreGalerie(appt.photos || []);
+
+  // Points forts + Équipements
+  rendreInfosGrid(desc);
+
+  // Description
+  if (desc.accroche || desc.descComplete) {
+    document.getElementById("desc-carte").style.display = "block";
+    document.getElementById("desc-accroche").textContent = desc.accroche || "";
+    if (desc.descComplete) {
+      const suiteEl = document.getElementById("desc-suite");
+      suiteEl.innerHTML = desc.descComplete
+        .split("\n").filter(l => l.trim())
+        .map(l => `<p style="margin-bottom:6px">${l}</p>`).join("");
+      document.getElementById("btn-lire").style.display = "inline-block";
+    }
+  }
+
+  // Carte OSM
+  const adresse = desc.adresse || appt.adresse || "";
+  if (adresse) {
+    document.getElementById("osm-zone").style.display = "block";
+    geocoderOSM(adresse);
+    document.getElementById("osm-lien").href = `https://www.openstreetmap.org/search?query=${encodeURIComponent(adresse)}`;
+  }
+
+  // Vidéo YouTube
+  const ytUrl = appt.youtubeUrl || desc.youtubeUrl || "";
+  if (ytUrl) {
+    const ytId = extraireYoutubeId(ytUrl);
+    if (ytId) {
+      document.getElementById("yt-iframe").src = `https://www.youtube.com/embed/${ytId}?rel=0&modestbranding=1`;
+      if (desc.ytTitre) document.getElementById("yt-titre").textContent = "🎬 " + desc.ytTitre;
+      document.getElementById("yt-zone").style.display = "block";
+    }
+  }
+}
+
+function geocoderOSM(adresse) {
+  fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(adresse)}&limit=1`, {
+    headers: { "Accept-Language": "fr" }
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (!data || !data[0]) return;
+    const lat = parseFloat(data[0].lat), lon = parseFloat(data[0].lon), d = 0.008;
+    document.getElementById("osm-iframe").src =
+      `https://www.openstreetmap.org/export/embed.html?bbox=${lon-d},${lat-d},${lon+d},${lat+d}&layer=mapnik&marker=${lat},${lon}`;
+    document.getElementById("osm-lien").href = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}&zoom=15`;
+  })
+  .catch(() => {});
+}
+
+function extraireYoutubeId(url) {
+  const m = String(url || "").match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+function toggleDesc() {
+  const suite = document.getElementById("desc-suite");
+  const btn = document.getElementById("btn-lire");
+  suite.classList.toggle("visible");
+  btn.textContent = suite.classList.contains("visible") ? "Réduire ↑" : "Lire la suite ↓";
+}
+
+function rendreInfosGrid(desc) {
+  const grid = document.getElementById("infos-grid");
+  const points = (desc.points || "").split("\n").map(l => l.trim()).filter(Boolean);
+  const equips = (desc.equipements || "").split("\n").map(l => l.trim()).filter(Boolean);
+  let html = "";
+  let nbCartes = 0;
+
+  if (points.length) {
+    nbCartes++;
+    html += `<div class="carte" style="margin-bottom:0">
+      <h2>✨ Points forts</h2>
+      <ul class="points-liste">${points.map(p => `<li>${p}</li>`).join("")}</ul>
+    </div>`;
+  }
+  if (equips.length) {
+    nbCartes++;
+    html += `<div class="carte" style="margin-bottom:0">
+      <h2>🏠 Équipements</h2>
+      <ul class="equip-grille">${equips.map(e => `<li class="equip-item">${e}</li>`).join("")}</ul>
+    </div>`;
+  }
+  grid.classList.toggle("single", nbCartes === 1);
+  grid.style.display = nbCartes > 0 ? "grid" : "none";
+  grid.innerHTML = html;
+}
+
+// ============================================================
+//  GALERIE HYBRIDE (MOSAÏQUE PC + PEEK MOBILE + PLEIN ÉCRAN)
+// ============================================================
+function normaliserPhotos(liste) {
+  return (Array.isArray(liste) ? liste : [])
+    .map(p => {
+      if (typeof p === "string" && p.trim()) {
+        const s = p.trim();
+        const m = s.match(/(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]{10,})/);
+        const id = m ? m[1] : (!s.includes("/") && s.length >= 10 ? s : "");
+        if (id) {
+          return {
+            url: `https://lh3.googleusercontent.com/d/${id}=w1200`,
+            fallbackUrl: `https://drive.google.com/thumbnail?id=${id}&sz=w1200`
+          };
+        }
+        return s.startsWith("http") ? { url: s, fallbackUrl: s } : null;
+      }
+      if (p && p.url) return { url: p.url, fallbackUrl: p.fallbackUrl || p.url };
+      return null;
+    })
+    .filter(Boolean);
+}
+
+function rendreGalerie(liste) {
+  galeriePhotos = normaliserPhotos(liste);
+  galerieIndex = 0;
+  const wrap = document.getElementById("galerieWrap");
+  const mos  = document.getElementById("galerieMosaique");
+  const track = document.getElementById("galerieTrack");
+  if (!wrap || !mos || !track) return;
+
+  if (galeriePhotos.length === 0) {
+    wrap.classList.remove("visible");
+    return;
+  }
+  wrap.classList.add("visible");
+  const n = galeriePhotos.length;
+
+  // 1) Mosaïque Desktop (1 grande à gauche + grille 2×2 à droite)
+  const nbMos = Math.min(5, n);
+  mos.className = "galerie-mosaique" + (nbMos < 5 ? ` n-${nbMos}` : "");
+  let mosHtml = "";
+  for (let i = 0; i < nbMos; i++) {
+    const p = galeriePhotos[i];
+    const cls = i === 0 ? "mos-item hero" : (nbMos === 4 && i === 1 ? "mos-item span-2" : "mos-item");
+    mosHtml += `
+      <div class="${cls}" onclick="ouvrirCarrousel(${i})">
+        <img src="${p.url}" alt="Photo ${i + 1}" loading="${i < 3 ? 'eager' : 'lazy'}"
+             onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${p.fallbackUrl}';}">
+      </div>
+    `;
+  }
+  if (n > 1) {
+    mosHtml += `<button type="button" class="btn-toutes-photos" onclick="event.stopPropagation();ouvrirCarrousel(0)">Voir ${n} photos</button>`;
+  }
+  mos.innerHTML = mosHtml;
+
+  // 2) Carrousel Peek Mobile (74%)
+  track.innerHTML = galeriePhotos.map((p, idx) => `
+    <div class="galerie-slide ${idx === 0 ? 'is-active' : ''}" data-idx="${idx}" onclick="clicSlideMobile(${idx})">
+      <div class="galerie-slide-inner">
+        <img src="${p.url}" alt="Photo ${idx + 1}" loading="${idx < 3 ? 'eager' : 'lazy'}"
+             onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${p.fallbackUrl}';}">
+      </div>
+    </div>
+  `).join("");
+
+  track.onscroll = () => {
+    clearTimeout(galerieScrollTimer);
+    galerieScrollTimer = setTimeout(synchroniserIndexMobile, 45);
+  };
+  majMobileIndicateur(false);
+}
+
+function synchroniserIndexMobile() {
+  const track = document.getElementById("galerieTrack");
+  if (!track || galeriePhotos.length === 0) return;
+  const centre = track.scrollLeft + track.clientWidth / 2;
+  let meilleur = galerieIndex, distMin = Infinity;
+  track.querySelectorAll(".galerie-slide").forEach((el, idx) => {
+    const dist = Math.abs((el.offsetLeft + el.offsetWidth / 2) - centre);
+    if (dist < distMin) { distMin = dist; meilleur = idx; }
+  });
+  if (meilleur !== galerieIndex) {
+    galerieIndex = meilleur;
+    majMobileIndicateur(false);
+  }
+}
+
+function clicSlideMobile(idx) {
+  if (idx === galerieIndex) {
+    ouvrirCarrousel(idx);
+  } else {
+    galerieIndex = idx;
+    majMobileIndicateur(true);
+  }
+}
+
+function majMobileIndicateur(scroller) {
+  document.querySelectorAll(".galerie-slide").forEach((el, idx) => {
+    el.classList.toggle("is-active", idx === galerieIndex);
+  });
+  if (scroller) {
+    const track = document.getElementById("galerieTrack");
+    const slide = track && track.children[galerieIndex];
+    if (slide) {
+      track.scrollTo({ left: slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2, behavior: "smooth" });
+    }
+  }
+  const cpt = document.getElementById("galerieCompteur");
+  if (cpt) cpt.textContent = `${galerieIndex + 1} / ${galeriePhotos.length}`;
+}
+
+// ── Lightbox plein écran
+function ouvrirCarrousel(idx) {
+  if (galeriePhotos.length === 0) return;
+  galerieIndex = Math.max(0, Math.min(idx || 0, galeriePhotos.length - 1));
+  const multi = galeriePhotos.length > 1;
+  document.getElementById("carPrev").style.display = multi ? "flex" : "none";
+  document.getElementById("carNext").style.display = multi ? "flex" : "none";
+  document.getElementById("car-dots").innerHTML = galeriePhotos.map((_, i) =>
+    `<button type="button" class="car-dot${i === galerieIndex ? " actif" : ""}" onclick="allerCar(${i})" aria-label="Photo ${i + 1}"></button>`
+  ).join("");
+  majCar();
+  document.getElementById("carrousel-overlay").classList.add("visible");
+  document.body.style.overflow = "hidden";
+}
+
+function fermerCarrousel() {
+  document.getElementById("carrousel-overlay").classList.remove("visible");
+  document.body.style.overflow = "";
+}
+
+function navCar(d) {
+  if (galeriePhotos.length <= 1) return;
+  galerieIndex = (galerieIndex + d + galeriePhotos.length) % galeriePhotos.length;
+  majCar();
+}
+
+function allerCar(i) {
+  galerieIndex = i;
+  majCar();
+}
+
+function majCar() {
+  const p = galeriePhotos[galerieIndex];
+  const img = document.getElementById("car-img");
+  img.dataset.fb = "";
+  img.onerror = () => { if (!img.dataset.fb) { img.dataset.fb = "1"; img.src = p.fallbackUrl; } };
+  img.src = p.url;
+  document.getElementById("car-compteur").textContent = `${galerieIndex + 1} / ${galeriePhotos.length}`;
+  document.querySelectorAll(".car-dot").forEach((d, i) => d.classList.toggle("actif", i === galerieIndex));
+}
+
+(function initCarrouselEvents() {
+  const ov = document.getElementById("carrousel-overlay");
+  ov.addEventListener("click", e => { if (e.target === ov) fermerCarrousel(); });
+  let startX = 0;
+  ov.addEventListener("touchstart", e => { if (e.touches.length === 1) startX = e.touches[0].clientX; }, { passive: true });
+  ov.addEventListener("touchend", e => {
+    if (e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 40) navCar(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  document.addEventListener("keydown", e => {
+    if (!ov.classList.contains("visible")) return;
+    if (e.key === "ArrowLeft") navCar(-1);
+    if (e.key === "ArrowRight") navCar(1);
+    if (e.key === "Escape") fermerCarrousel();
+  });
+})();
+
+// ============================================================
+//  MODALE RÉSERVATION
+// ============================================================
+function ouvrirModaleResa() {
+  document.getElementById("modale-resa").classList.add("visible");
+  document.body.style.overflow = "hidden";
+}
+function fermerModaleResa() {
+  document.getElementById("modale-resa").classList.remove("visible");
+  document.body.style.overflow = "";
+}
+document.getElementById("modale-resa").addEventListener("click", function(e) {
+  if (e.target === this) fermerModaleResa();
+});
+
+// ============================================================
+//  CHARGEMENT DONNÉES
 // ============================================================
 async function chargerAppartements() {
   try {
@@ -797,12 +1000,9 @@ async function chargerAppartements() {
 }
 
 let stripeInstance = null;
-
 function getStripe(appt) {
   const pk = appt.stripePub;
-  if (!pk) {
-    throw new Error("Clé Stripe publique non configurée pour cet appartement. Contactez l'hôte.");
-  }
+  if (!pk) throw new Error("Clé Stripe publique non configurée pour cet appartement. Contactez l'hôte.");
   if (!stripeInstance || stripeInstance._pk !== pk) {
     stripeInstance = Stripe(pk);
     stripeInstance._pk = pk;
@@ -818,23 +1018,22 @@ async function chargerDisponibilites(id) {
     if (!rep.ok) throw new Error("HTTP " + rep.status);
     const data = await rep.json();
     if (data.error) throw new Error(data.error);
-    datesBloquees = new Set(data.nuitsOccupees || data.datesBloquees || []);
+    nuitsOccupees = new Set(data.nuitsOccupees || data.datesBloquees || []);
+    arrivees = new Set(data.arrivees || []);
     return true;
   } catch(e) {
-    datesBloquees = new Set();
+    nuitsOccupees = new Set(); arrivees = new Set();
     document.getElementById("zoneCalendrier").innerHTML = `
       <div class="cal-erreur-box">
         ⚠️ Impossible de charger les disponibilités pour le moment.<br>
-        Merci de réessayer afin d'afficher le calendrier à jour.<br>
         <button type="button" class="btn-retry" onclick="rechargerDisposCourantes()">🔄 Réessayer</button>
-      </div>
-    `;
+      </div>`;
     return false;
   }
 }
 
 async function rechargerDisposCourantes() {
-  if (!apptSelectionne) { await initialiserWidget(); return; }
+  if (!apptSelectionne) { await initialiserPage(); return; }
   const ok = await chargerDisponibilites(apptSelectionne.id);
   if (ok) rendreDoubleCalendrier();
 }
@@ -843,7 +1042,6 @@ async function onApptChange() {
   const id = document.getElementById("selectAppt").value;
   if (!id) return;
   apptSelectionne = appartements.find(a => a.id === id);
-  rendreGalerie(apptSelectionne ? (apptSelectionne.photos || []) : []);
   dateArrivee = null; dateDepart = null;
   document.getElementById("btnResetDates").style.display = "none";
   setCalInstruction("Sélectionnez votre date d'arrivée", false);
@@ -857,70 +1055,109 @@ async function onApptChange() {
 }
 
 // ============================================================
-//  DOUBLE CALENDRIER
+//  CALCUL TARIFAIRE NUIT PAR NUIT (ALIGNÉ AVEC Code.js)
+// ============================================================
+function getPrixNuitSansPromo(appt, dateRef) {
+  const d = new Date(dateRef.getFullYear(), dateRef.getMonth(), dateRef.getDate());
+  let prix = parseFloat(appt.prixNuit) || 55;
+  for (const s of (appt.saisons || [])) {
+    if (!s.debut || !s.fin || !s.pct) continue;
+    const debut = parseYMD(s.debut), fin = parseYMD(s.fin);
+    if (!debut || !fin) continue;
+    fin.setHours(23, 59, 59, 999);
+    if (d >= debut && d <= fin) {
+      const pct = parseFloat(s.pct) || 0;
+      prix = Math.round(prix * (s.type === "hausse" ? 1 + pct / 100 : 1 - pct / 100));
+      break;
+    }
+  }
+  return prix;
+}
+
+function getPrixNuit(appt, dateRef) {
+  const d = new Date(dateRef.getFullYear(), dateRef.getMonth(), dateRef.getDate());
+  let prix = getPrixNuitSansPromo(appt, d);
+  const promoJours = parseInt(appt.promoJours) || 0;
+  const promoPct = parseInt(appt.promoPct) || 0;
+  if (promoJours > 0 && promoPct > 0) {
+    const auj = new Date(); auj.setHours(0, 0, 0, 0);
+    const diff = Math.round((d - auj) / 86400000);
+    if (diff >= 0 && diff < promoJours) {
+      prix = Math.round(prix * (1 - promoPct / 100));
+    }
+  }
+  return prix;
+}
+
+function calculerPrixNuits(appt, debut, fin) {
+  const cur = new Date(debut.getFullYear(), debut.getMonth(), debut.getDate());
+  const lim = new Date(fin.getFullYear(), fin.getMonth(), fin.getDate());
+  let total = 0, totalSansPromo = 0, nb = 0, minP = Infinity, maxP = -Infinity;
+  while (cur < lim) {
+    const pSans = getPrixNuitSansPromo(appt, cur);
+    const p = getPrixNuit(appt, cur);
+    totalSansPromo += pSans;
+    total += p;
+    if (p < minP) minP = p;
+    if (p > maxP) maxP = p;
+    cur.setDate(cur.getDate() + 1);
+    nb++;
+  }
+  return { total, totalSansPromo, economiePromo: Math.max(0, totalSansPromo - total), nb, uniforme: minP === maxP, prixUnitaire: minP };
+}
+
+// ============================================================
+//  CALENDRIER (2 MOIS DESKTOP / 1 MOIS MOBILE)
 // ============================================================
 function rendreDoubleCalendrier() {
-  const zone = document.getElementById("zoneCalendrier");
-  zone.innerHTML = `
+  document.getElementById("zoneCalendrier").innerHTML = `
     <div class="double-cal">
       <div id="calGauche"></div>
-      <div class="cal-separateur"></div>
+      <div class="cal-sep"></div>
       <div id="calDroit"></div>
-    </div>
-  `;
+    </div>`;
   rendreMois("calGauche", moisGauche, true);
   rendreMois("calDroit",  moisDroit,  false);
 }
 
-function rendreMois(containerId, mois, gauche) {
-  const container = document.getElementById(containerId);
-  const annee = mois.getFullYear();
-  const m     = mois.getMonth();
-  const nomsMois = ["Janvier","Février","Mars","Avril","Mai","Juin",
-                    "Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
-  const premierJour = new Date(annee, m, 1).getDay();
-  const decalage = (premierJour + 6) % 7;
-  const nbJours  = new Date(annee, m + 1, 0).getDate();
-  const aujourd  = new Date(); aujourd.setHours(0,0,0,0);
-  const maintenant = new Date(); maintenant.setDate(1);
+function rendreMois(cid, mois, gauche) {
+  const el = document.getElementById(cid);
+  const annee = mois.getFullYear(), m = mois.getMonth();
+  const noms = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+  const dec = (new Date(annee, m, 1).getDay() + 6) % 7;
+  const nbJ = new Date(annee, m + 1, 0).getDate();
+  const auj = new Date(); auj.setHours(0, 0, 0, 0);
 
-  let html = `
-    <div class="cal-header">
-      <button type="button" onclick="changerMois(-1)" aria-label="Mois précédent" class="${!gauche ? 'cal-nav-desktop-only' : ''}">&#8249;</button>
-      <span class="cal-mois">${nomsMois[m]} ${annee}</span>
-      <button type="button" onclick="changerMois(1)" aria-label="Mois suivant" class="${gauche ? 'cal-nav-mobile-only' : ''}">&#8250;</button>
-    </div>
-    <div class="cal-jours-semaine">
-      <span>Lu</span><span>Ma</span><span>Me</span>
-      <span>Je</span><span>Ve</span><span>Sa</span><span>Di</span>
-    </div>
-    <div class="cal-grille">
-  `;
-  for (let i = 0; i < decalage; i++) html += `<div class="jour vide"></div>`;
+  let html = `<div class="cal-header">
+    <button type="button" onclick="changerMois(-1)" aria-label="Mois précédent" class="${!gauche ? 'cal-nav-desktop-only' : ''}">&#8249;</button>
+    <span class="cal-mois">${noms[m]} ${annee}</span>
+    <button type="button" onclick="changerMois(1)" aria-label="Mois suivant" class="${gauche ? 'cal-nav-mobile-only' : ''}">&#8250;</button>
+  </div>
+  <div class="cal-jours-sem"><span>Lu</span><span>Ma</span><span>Me</span><span>Je</span><span>Ve</span><span>Sa</span><span>Di</span></div>
+  <div class="cal-grille">`;
 
-  for (let j = 1; j <= nbJours; j++) {
-    const d  = new Date(annee, m, j);
+  for (let i = 0; i < dec; i++) html += '<div class="jour vide"></div>';
+  for (let j = 1; j <= nbJ; j++) {
+    const d = new Date(annee, m, j);
     const ds = formatDate(d);
-    let cls  = "jour";
-    const estArrivee = dateArrivee && ds === formatDate(dateArrivee);
-    const estDepart  = dateArrivee && dateDepart && ds === formatDate(dateDepart);
-    if (d < aujourd) cls += " passe";
-    else if (estDepart) cls += " depart";
-    else if (estArrivee) cls += " arrive";
+    let cls = "jour";
+    if (d < auj) cls += " passe";
+    else if (dateArrivee && dateDepart && ds === formatDate(dateDepart)) cls += " depart";
+    else if (dateArrivee && ds === formatDate(dateArrivee)) cls += " arrive";
     else if (dateArrivee && dateDepart && d > dateArrivee && d < dateDepart) cls += " intervalle";
-    else if (datesBloquees.has(ds)) cls += " bloque";
-
+    else if (nuitsOccupees.has(ds)) cls += " bloque";
+    else if (arrivees.has(ds)) cls += " depart-possible";
     html += `<div class="${cls}" data-date="${ds}" onclick="clicJour('${ds}')" onmouseenter="survol('${ds}')" onmouseleave="finSurvol()">${j}</div>`;
   }
-  html += `</div>`;
-  container.innerHTML = html;
+  html += "</div>";
+  el.innerHTML = html;
 }
 
 function changerMois(delta) {
-  const min = new Date(); min.setDate(1); min.setHours(0,0,0,0);
-  const nouveau = new Date(moisGauche.getFullYear(), moisGauche.getMonth() + delta, 1);
-  if (nouveau < min) return;
-  moisGauche = nouveau;
+  const min = new Date(); min.setDate(1); min.setHours(0, 0, 0, 0);
+  const nv = new Date(moisGauche.getFullYear(), moisGauche.getMonth() + delta, 1);
+  if (nv < min) return;
+  moisGauche = nv;
   moisDroit  = new Date(moisGauche.getFullYear(), moisGauche.getMonth() + 1, 1);
   rendreDoubleCalendrier();
 }
@@ -933,13 +1170,14 @@ function setCalInstruction(texte, estAlerte) {
 }
 
 function reinitialiserDates() {
-  dateArrivee = null;
-  dateDepart = null;
+  dateArrivee = null; dateDepart = null;
   document.getElementById("btnResetDates").style.display = "none";
   setCalInstruction("Sélectionnez votre date d'arrivée", false);
-  cacherRecap();
-  cacherEtape("etape3");
-  cacherEtape("etape4");
+  cacherRecap(); cacherEtape("etape3"); cacherEtape("etape4");
+  if (apptSelectionne) {
+    const p = apptSelectionne.prixAppel !== undefined ? apptSelectionne.prixAppel : apptSelectionne.prixNuit;
+    document.getElementById("btn-prix").textContent = ` · dès ${p} €/nuit`;
+  }
   majClassesCalendrier();
 }
 
@@ -947,23 +1185,17 @@ function ajusterVoyageurs(inputId, delta, minVal, maxVal) {
   const inp = document.getElementById(inputId);
   if (!inp) return;
   const actuel = parseInt(inp.value);
-  const base = isNaN(actuel) ? minVal : actuel;
-  const nouveau = Math.max(minVal, Math.min(maxVal, base + delta));
-  inp.value = nouveau;
+  inp.value = Math.max(minVal, Math.min(maxVal, (isNaN(actuel) ? minVal : actuel) + delta));
   majTotal();
 }
 
-// ============================================================
-//  CLIC + SURVOL
-// ============================================================
 function clicJour(ds) {
   const d = new Date(ds + "T12:00:00");
-  const aujourd = new Date(); aujourd.setHours(0,0,0,0);
-  if (d < aujourd) return;
+  const auj = new Date(); auj.setHours(0, 0, 0, 0);
+  if (d < auj) return;
 
-  // Autorise un jour bloqué uniquement en tant que date de départ (départ 10h avant arrivée 15h)
   const estDepartPossible = dateArrivee && !dateDepart && d > dateArrivee;
-  if (datesBloquees.has(ds) && !estDepartPossible) {
+  if (nuitsOccupees.has(ds) && !estDepartPossible) {
     setCalInstruction("⚠️ Cette nuit n'est pas disponible à l'arrivée. Choisissez une date libre.", true);
     return;
   }
@@ -976,135 +1208,102 @@ function clicJour(ds) {
     majClassesCalendrier();
   } else {
     if (d <= dateArrivee) {
-      if (datesBloquees.has(ds)) {
-        setCalInstruction("⚠️ Cette nuit n'est pas disponible à l'arrivée.", true);
-        return;
-      }
+      if (nuitsOccupees.has(ds)) { setCalInstruction("⚠️ Cette nuit n'est pas disponible à l'arrivée.", true); return; }
       dateArrivee = d; dateDepart = null;
       setCalInstruction("Arrivée le " + formatAffichage(d) + " — sélectionnez votre date de départ", false);
       majClassesCalendrier();
     } else {
-      let curseur = new Date(dateArrivee); curseur.setDate(curseur.getDate() + 1);
+      let cur = new Date(dateArrivee); cur.setDate(cur.getDate() + 1);
       let conflit = false;
-      while (curseur < d) {
-        if (datesBloquees.has(formatDate(curseur))) { conflit = true; break; }
-        curseur.setDate(curseur.getDate() + 1);
+      while (cur < d) {
+        if (nuitsOccupees.has(formatDate(cur))) { conflit = true; break; }
+        cur.setDate(cur.getDate() + 1);
       }
       if (conflit) {
         setCalInstruction("⚠️ Certaines nuits de cette période sont déjà réservées. Choisissez une date de départ plus proche ou cliquez sur « Effacer ».", true);
         majClassesCalendrier();
       } else {
         dateDepart = d;
-        const nb = Math.round((dateDepart - dateArrivee) / 86400000);
-        setCalInstruction(`✓ Séjour sélectionné : ${formatAffichage(dateArrivee)} → ${formatAffichage(dateDepart)} (${nb} nuit${nb > 1 ? "s" : ""})`, false);
+        const det = calculerPrixNuits(apptSelectionne, dateArrivee, dateDepart);
+        setCalInstruction(`✓ Séjour : ${formatAffichage(dateArrivee)} → ${formatAffichage(dateDepart)} (${det.nb} nuit${det.nb > 1 ? "s" : ""})`, false);
+        document.getElementById("btn-prix").textContent = ` · ${det.total} € (${det.nb} nuit${det.nb > 1 ? "s" : ""})`;
         majClassesCalendrier();
         afficherRecap();
         afficherEtape("etape3");
         afficherEtape("etape4");
         rendrePayPal();
-        // Défilement sobre vers les options et le récapitulatif
         document.getElementById("etape3").scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
   }
 }
 
-// ── 2C PERF : Met à jour uniquement les classes CSS sans recréer le DOM ──
 function majClassesCalendrier() {
-  const aujourd = new Date(); aujourd.setHours(0,0,0,0);
+  const auj = new Date(); auj.setHours(0, 0, 0, 0);
   document.querySelectorAll(".jour[data-date]").forEach(el => {
-    const d  = new Date(el.dataset.date + "T12:00:00");
+    const d = new Date(el.dataset.date + "T12:00:00");
     const ds = el.dataset.date;
-
     el.className = "jour";
-    if (d < aujourd) { el.classList.add("passe"); return; }
-
-    // Priorité à .depart (jour de rotation départ 10h / arrivée 15h) avant .bloque
-    if (dateArrivee && dateDepart && ds === formatDate(dateDepart)) {
-      el.classList.add("depart");
-      return;
-    }
-    if (dateArrivee && ds === formatDate(dateArrivee)) {
-      el.classList.add("arrive");
-      return;
-    }
-    if (dateArrivee && dateDepart && d > dateArrivee && d < dateDepart) {
-      el.classList.add("intervalle");
-      return;
-    }
-    if (datesBloquees.has(ds)) {
-      el.classList.add("bloque");
-    }
+    if (d < auj) { el.classList.add("passe"); return; }
+    if (dateArrivee && dateDepart && ds === formatDate(dateDepart)) { el.classList.add("depart"); return; }
+    if (dateArrivee && ds === formatDate(dateArrivee)) { el.classList.add("arrive"); return; }
+    if (dateArrivee && dateDepart && d > dateArrivee && d < dateDepart) { el.classList.add("intervalle"); return; }
+    if (nuitsOccupees.has(ds)) { el.classList.add("bloque"); return; }
+    if (arrivees.has(ds)) { el.classList.add("depart-possible"); }
   });
 }
 
 function survol(ds) {
   if (!dateArrivee || dateDepart) return;
-  const dSurvol = new Date(ds + "T12:00:00");
-  if (dSurvol <= dateArrivee) return;
-  let curseur = new Date(dateArrivee); curseur.setDate(curseur.getDate() + 1);
-  while (curseur < dSurvol) {
-    if (datesBloquees.has(formatDate(curseur))) return;
-    curseur.setDate(curseur.getDate() + 1);
+  const dS = new Date(ds + "T12:00:00");
+  if (dS <= dateArrivee) return;
+  let cur = new Date(dateArrivee); cur.setDate(cur.getDate() + 1);
+  while (cur < dS) {
+    if (nuitsOccupees.has(formatDate(cur))) return;
+    cur.setDate(cur.getDate() + 1);
   }
   document.querySelectorAll(".jour").forEach(el => {
-    const d = new Date(el.dataset.date + "T12:00:00");
-    if (d > dateArrivee && d < dSurvol) el.classList.add("intervalle");
+    const d = new Date((el.dataset.date || "") + "T12:00:00");
+    if (d > dateArrivee && d < dS) el.classList.add("intervalle");
     else if (el.dataset.date === ds) el.classList.add("depart");
   });
 }
-
 function finSurvol() {
   if (!dateArrivee || dateDepart) return;
   document.querySelectorAll(".jour").forEach(el => el.classList.remove("intervalle", "depart"));
 }
 
 // ============================================================
-//  TAXE DE SÉJOUR
+//  TAXE DE SÉJOUR & RÉCAPITULATIF
 // ============================================================
-function calculerTaxe(prixNuitHT, nbNuits, nbPersonnes, nbEnfants) {
-  const cleAppt = apptSelectionne ? normId(apptSelectionne.id) : "";
-  const cfg = (cleAppt && TAXE_CONFIG_PAR_APPT[cleAppt])
-    ? TAXE_CONFIG_PAR_APPT[cleAppt]
-    : TAXE_CONFIG_DEFAULT;
-
+function calculerTaxe(prixNuitMoyen, nbNuits, nbPersonnes, nbEnfants) {
+  const cle = apptSelectionne ? normId(apptSelectionne.id) : "";
+  const cfg = (cle && TAXE_CONFIG_PAR_APPT[cle]) ? TAXE_CONFIG_PAR_APPT[cle] : TAXE_CONFIG_DEFAULT;
   const nbAdultes = Math.max(0, nbPersonnes - nbEnfants);
   if (nbAdultes === 0) return { taxeCommune: 0, taxeDept: 0, total: 0, ville: cfg.ville, nbAdultes: 0 };
-
-  let parPersonne;
-  if (cfg.diviserParNbPersonnes === false) {
-    // Saint-Quay : tarif direct par personne, plafonné
-    parPersonne = Math.min(prixNuitHT * cfg.taux, cfg.plafond);
-  } else {
-    // Saint-Brieuc : (prix × taux) ÷ nbPersonnes, plafonné
-    parPersonne = Math.min((prixNuitHT * cfg.taux) / nbPersonnes, cfg.plafond);
-  }
-
+  const parPersonne = cfg.diviserParNbPersonnes === false
+    ? Math.min(prixNuitMoyen * cfg.taux, cfg.plafond)
+    : Math.min((prixNuitMoyen * cfg.taux) / nbPersonnes, cfg.plafond);
   const taxeCommune = parPersonne * nbAdultes * nbNuits;
-  const taxeDept    = taxeCommune * cfg.tad;
-  const total       = taxeCommune + taxeDept;
-  return { taxeCommune, taxeDept, total, ville: cfg.ville, nbAdultes };
+  const taxeDept = taxeCommune * cfg.tad;
+  return { taxeCommune, taxeDept, total: taxeCommune + taxeDept, ville: cfg.ville, nbAdultes };
 }
 
-// ============================================================
-//  RÉCAPITULATIF + OPTIONS
-// ============================================================
 function afficherRecap() {
-  const detailNuits = calculerPrixNuits(apptSelectionne, dateArrivee, dateDepart);
-  const nb = detailNuits.nb;
-  document.getElementById("recapAppt").textContent     = apptSelectionne.nom;
-  document.getElementById("recapArrivee").textContent  = formatAffichage(dateArrivee);
-  document.getElementById("recapDepart").textContent   = formatAffichage(dateDepart);
-  document.getElementById("recapNuits").textContent    = `${nb} nuit${nb > 1 ? "s" : ""}`;
-  if (detailNuits.economiePromo > 0) {
-    document.getElementById("recapPrixNuits").textContent = `${detailNuits.totalSansPromo} €`;
+  const det = calculerPrixNuits(apptSelectionne, dateArrivee, dateDepart);
+  document.getElementById("recapAppt").textContent = apptSelectionne.nom;
+  document.getElementById("recapArrivee").textContent = formatAffichage(dateArrivee);
+  document.getElementById("recapDepart").textContent = formatAffichage(dateDepart);
+  document.getElementById("recapNuits").textContent = `${det.nb} nuit${det.nb > 1 ? "s" : ""}`;
+  if (det.economiePromo > 0) {
+    document.getElementById("recapPrixNuits").textContent = `${det.totalSansPromo} €`;
     document.getElementById("recapPromoLigne").style.display = "flex";
-    document.getElementById("recapPromoMontant").textContent = `-${detailNuits.economiePromo} €`;
+    document.getElementById("recapPromoMontant").textContent = `-${det.economiePromo} €`;
   } else {
     document.getElementById("recapPromoLigne").style.display = "none";
-    document.getElementById("recapPrixNuits").textContent = detailNuits.uniforme
-      ? `${detailNuits.prixUnitaire} € × ${nb} (${detailNuits.total} €)`
-      : `${detailNuits.total} €`;
+    document.getElementById("recapPrixNuits").textContent = det.uniforme
+      ? `${det.prixUnitaire} € × ${det.nb} (${det.total} €)`
+      : `${det.total} €`;
   }
   document.getElementById("selectGrasse").value = "0";
   document.getElementById("checkAnimal").checked = false;
@@ -1114,113 +1313,96 @@ function afficherRecap() {
 
 function majTotal() {
   if (!dateArrivee || !dateDepart || !apptSelectionne) return;
-  const detailNuits = calculerPrixNuits(apptSelectionne, dateArrivee, dateDepart);
-  const nb = detailNuits.nb;
-  const nbAdultes   = parseInt(document.getElementById("inputPersonnes")?.value) || 1;
-  const nbEnfants   = parseInt(document.getElementById("inputEnfants")?.value)   || 0;
-  const nbPersonnes = nbAdultes + nbEnfants; // total pour le calcul taxe
-
-  // Validation : au moins 1 adulte
+  const det = calculerPrixNuits(apptSelectionne, dateArrivee, dateDepart);
+  const nbAdultes = parseInt(document.getElementById("inputPersonnes")?.value) || 1;
+  const nbEnfants = parseInt(document.getElementById("inputEnfants")?.value) || 0;
   const aideEl = document.getElementById("aideVoyageurs");
-  if (nbAdultes < 1) {
-    aideEl.style.display = "block";
-    return;
-  } else {
-    aideEl.style.display = "none";
-  }
+  if (nbAdultes < 1) { aideEl.style.display = "block"; return; }
+  aideEl.style.display = "none";
 
-  let total = detailNuits.total;
-
+  let total = det.total;
   const grasse = parseInt(document.getElementById("selectGrasse").value) || 0;
-  const lignGrasse = document.getElementById("recapGrasseLigne");
+  const lgG = document.getElementById("recapGrasseLigne");
   if (grasse > 0) {
-    lignGrasse.style.display = "flex";
+    lgG.style.display = "flex";
     document.getElementById("recapGrasseLabel").textContent = grasse === 10 ? "🛏️ Grasse mat. (10h–12h)" : "🛏️ Grasse mat. (12h–14h)";
     document.getElementById("recapGrassePrix").textContent = `${grasse} €`;
     total += grasse;
-  } else { lignGrasse.style.display = "none"; }
+  } else { lgG.style.display = "none"; }
 
   const animal = document.getElementById("checkAnimal").checked;
   document.getElementById("recapAnimalLigne").style.display = animal ? "flex" : "none";
   if (animal) total += 15;
 
-  // Taxe de séjour (enfants exonérés, alignée sur le tarif moyen des nuits)
-  const prixNuitMoyen = nb > 0 ? (detailNuits.total / nb) : apptSelectionne.prixNuit;
-  const taxe = calculerTaxe(prixNuitMoyen, nb, nbPersonnes, nbEnfants);
+  const prixMoyen = det.nb > 0 ? det.total / det.nb : apptSelectionne.prixNuit;
+  const taxe = calculerTaxe(prixMoyen, det.nb, nbAdultes + nbEnfants, nbEnfants);
   document.getElementById("recapTaxe").textContent = `${taxe.total.toFixed(2)} €`;
-  const adultesTxt = taxe.nbAdultes > 0
-    ? `${taxe.nbAdultes} adulte${taxe.nbAdultes > 1 ? "s" : ""}${nbEnfants > 0 ? ` + ${nbEnfants} enfant${nbEnfants > 1 ? "s" : ""} exonéré${nbEnfants > 1 ? "s" : ""}` : ""}`
-    : "Enfants uniquement — exonérés";
+  const adTxt = `${taxe.nbAdultes} adulte${taxe.nbAdultes > 1 ? "s" : ""}${nbEnfants > 0 ? ` + ${nbEnfants} enfant${nbEnfants > 1 ? "s" : ""} exonéré${nbEnfants > 1 ? "s" : ""}` : ""}`;
   document.getElementById("recapTaxeDetail").textContent =
-    `Taxe ${taxe.ville} : ${taxe.taxeCommune.toFixed(2)}€ + dept. ${taxe.taxeDept.toFixed(2)}€ (${adultesTxt} × ${nb} nuit${nb>1?"s":""})`;
+    `Taxe ${taxe.ville} : ${taxe.taxeCommune.toFixed(2)}€ + dept. ${taxe.taxeDept.toFixed(2)}€ (${adTxt} × ${det.nb} nuit${det.nb > 1 ? "s" : ""})`;
   total += taxe.total;
 
   document.getElementById("recapTotal").textContent = `${total.toFixed(2)} €`;
-
-  // Met à jour le bouton payer et le rappel si déjà affichés
-  const btnPayer = document.getElementById("btnPayer");
-  if (btnPayer && !btnPayer.disabled) {
-    btnPayer.textContent = `🔒 Payer ${total.toFixed(2)} € par carte`;
-  }
-  const rappelTotal = document.getElementById("rappelTotalPayer");
-  if (rappelTotal) {
-    rappelTotal.textContent = `${total.toFixed(2)} €`;
-  }
+  const bp = document.getElementById("btnPayer");
+  if (bp && !bp.disabled) bp.textContent = `🔒 Payer ${total.toFixed(2)} € par carte`;
+  const rp = document.getElementById("rappelTotalPayer");
+  if (rp) rp.textContent = `${total.toFixed(2)} €`;
 }
 
 function cacherRecap() { document.getElementById("recap").classList.remove("visible"); }
 
-// ── Calcule le total à partir des valeurs actuelles du formulaire ──
 function calculerTotal() {
   if (!dateArrivee || !dateDepart || !apptSelectionne) return 0;
-  const detailNuits = calculerPrixNuits(apptSelectionne, dateArrivee, dateDepart);
-  const nb       = detailNuits.nb;
-  const adultes  = parseInt(document.getElementById("inputPersonnes")?.value) || 1;
-  const enfants  = parseInt(document.getElementById("inputEnfants")?.value)   || 0;
-  const grasse   = parseInt(document.getElementById("selectGrasse")?.value)   || 0;
-  const animal   = document.getElementById("checkAnimal")?.checked ? 15 : 0;
-  const prixNuitMoyen = nb > 0 ? (detailNuits.total / nb) : apptSelectionne.prixNuit;
-  const taxe     = calculerTaxe(prixNuitMoyen, nb, adultes + enfants, enfants);
-  return detailNuits.total + grasse + animal + taxe.total;
+  const det = calculerPrixNuits(apptSelectionne, dateArrivee, dateDepart);
+  const ad = parseInt(document.getElementById("inputPersonnes")?.value) || 1;
+  const enf = parseInt(document.getElementById("inputEnfants")?.value) || 0;
+  const grasse = parseInt(document.getElementById("selectGrasse")?.value) || 0;
+  const animal = document.getElementById("checkAnimal")?.checked ? 15 : 0;
+  const prixMoyen = det.nb > 0 ? det.total / det.nb : apptSelectionne.prixNuit;
+  const taxe = calculerTaxe(prixMoyen, det.nb, ad + enf, enf);
+  return det.total + grasse + animal + taxe.total;
 }
 
 // ============================================================
-//  STRIPE
+//  STRIPE (3D SECURE + PROTECTION POST-PAIEMENT)
 // ============================================================
-let currentCardElement = null; // ← Global pour pouvoir le détruire
+let currentCardElement = null;
+
+async function envoyerConfirmationAvecRelance(payload) {
+  for (let essai = 1; essai <= 3; essai++) {
+    try {
+      const r = await fetch(GAS_URL, { method: "POST", body: JSON.stringify(payload) });
+      if (r.ok) return true;
+    } catch(e) {}
+    if (essai < 3) await new Promise(res => setTimeout(res, 1500 * essai));
+  }
+  return false;
+}
 
 function rendrePayPal() {
   const container = document.getElementById("stripe-button-container");
-
-  // ── Point 2 : Détruire l'ancien cardElement s'il existe ──
-  if (currentCardElement) {
-    try { currentCardElement.destroy(); } catch(e) {}
-    currentCardElement = null;
-  }
-
+  if (currentCardElement) { try { currentCardElement.destroy(); } catch(e) {} currentCardElement = null; }
   container.innerHTML = "";
   document.getElementById("msgSucces").style.display = "none";
   document.getElementById("msgErreur").style.display = "none";
 
-  // ── Point 1 & 2 : Créer une nouvelle instance Stripe liée à CET appartement ──
   let stripeObj;
-  try {
-    stripeObj = getStripe(apptSelectionne);
-  } catch(e) {
-    container.innerHTML = `<div style="color:#c0392b;font-size:.88rem;padding:10px;">⚠️ ${e.message}</div>`;
+  try { stripeObj = getStripe(apptSelectionne); }
+  catch(e) {
+    container.innerHTML = `<div style="color:var(--rouge);font-size:.88rem;padding:10px">⚠️ ${e.message}</div>`;
     return;
   }
 
-  const form = document.createElement("div");
   const caution = apptSelectionne.cautionMontant || 300;
   const totalInit = calculerTotal().toFixed(2);
+  const form = document.createElement("div");
   form.innerHTML = `
     <div class="rappel-payer">
       <span>Total TTC (ménage &amp; taxe inclus)</span>
       <strong id="rappelTotalPayer">${totalInit} €</strong>
     </div>
-    <div id="card-element" style="padding:13px 14px;border:1.5px solid #e8e4dd;border-radius:8px;background:#f7f5f0;margin-bottom:10px;"></div>
-    <div id="card-errors" style="color:#c0392b;font-size:.86rem;margin-bottom:8px;"></div>
+    <div id="card-element" style="padding:13px 14px;border:1.5px solid var(--gris);border-radius:8px;background:var(--fond);margin-bottom:10px"></div>
+    <div id="card-errors" style="color:var(--rouge);font-size:.86rem;margin-bottom:8px"></div>
     <button type="button" class="btn-payer" id="btnPayer">🔒 Payer ${totalInit} € par carte</button>
     <div class="reassurance-box">
       <div class="reassurance-grid">
@@ -1229,59 +1411,40 @@ function rendrePayPal() {
         <span>🛡️ Caution Swikly (${caution} €) non débitée</span>
         <span>✨ Ménage &amp; linge inclus (0 € frais cachés)</span>
       </div>
-      <div>En payant, vous acceptez les <a href="https://sites.google.com/view/escales-baie-armor/mentions-l%C3%A9gales-cgv" target="_blank" rel="noopener">CGV &amp; conditions d'annulation</a>.</div>
-    </div>
-  `;
+      <div>En payant, vous acceptez les <a href="${CGV_URL}" target="_blank" rel="noopener">CGV &amp; conditions d'annulation</a>.</div>
+    </div>`;
   container.appendChild(form);
 
-  // ── Crée un nouveau cardElement lié à cette instance Stripe ──
   const elements = stripeObj.elements();
   currentCardElement = elements.create("card", {
-    style: { base: { fontFamily: "'DM Sans', sans-serif", fontSize: "16px", color: "#1a3c5e", "::placeholder": { color: "#9a9080" } } },
+    style: { base: { fontFamily: "'DM Sans',sans-serif", fontSize: "16px", color: "#1a3c5e", "::placeholder": { color: "#9a9080" } } },
     hidePostalCode: true
   });
   currentCardElement.mount("#card-element");
-  currentCardElement.on("change", (ev) => {
+  currentCardElement.on("change", ev => {
     const errEl = document.getElementById("card-errors");
     if (errEl) errEl.textContent = ev.error ? ev.error.message : "";
   });
 
-  // Capture l'appartement ET la clé au moment du rendu
-  const apptAuRendu    = apptSelectionne;
-  const cardElementRef = currentCardElement;
-
-  async function envoyerConfirmationAvecRelance(payload) {
-    for (let essai = 1; essai <= 3; essai++) {
-      try {
-        const r = await fetch(GAS_URL, { method: "POST", body: JSON.stringify(payload) });
-        if (r.ok) return true;
-      } catch(e) {}
-      if (essai < 3) await new Promise(res => setTimeout(res, 1500 * essai));
-    }
-    return false;
-  }
+  const apptRef = apptSelectionne;
+  const cardRef = currentCardElement;
 
   document.getElementById("btnPayer").addEventListener("click", async () => {
-    const nom      = document.getElementById("inputNom").value.trim();
-    const email    = document.getElementById("inputEmail").value.trim();
-    const tel      = document.getElementById("inputTel").value.trim();
-    const adultes  = parseInt(document.getElementById("inputPersonnes").value) || 0;
-    const enfants  = parseInt(document.getElementById("inputEnfants").value)   || 0;
-    const msgErr   = document.getElementById("msgErreur");
+    const nom = document.getElementById("inputNom").value.trim();
+    const email = document.getElementById("inputEmail").value.trim();
+    const tel = document.getElementById("inputTel").value.trim();
+    const adultes = parseInt(document.getElementById("inputPersonnes").value) || 0;
+    const enfants = parseInt(document.getElementById("inputEnfants").value) || 0;
+    const msgErr = document.getElementById("msgErreur");
 
-    let erreurForm = "";
-    if (!nom || nom.length < 2) {
-      erreurForm = "Merci d'indiquer votre prénom et votre nom.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      erreurForm = "Merci d'indiquer une adresse e-mail valide (pour recevoir votre confirmation).";
-    } else if (tel.replace(/\D/g, "").length < 8) {
-      erreurForm = "Merci d'indiquer un numéro de téléphone valide (au moins 8 chiffres).";
-    } else if (adultes < 1) {
-      erreurForm = "Au moins 1 adulte est requis pour effectuer une réservation.";
-    }
+    let errForm = "";
+    if (!nom || nom.length < 2) errForm = "Merci d'indiquer votre prénom et votre nom.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errForm = "Merci d'indiquer une adresse e-mail valide.";
+    else if (tel.replace(/\D/g, "").length < 8) errForm = "Merci d'indiquer un numéro de téléphone valide (au moins 8 chiffres).";
+    else if (adultes < 1) errForm = "Au moins 1 adulte est requis pour effectuer une réservation.";
 
-    if (erreurForm) {
-      msgErr.textContent = "⚠️ " + erreurForm;
+    if (errForm) {
+      msgErr.textContent = "⚠️ " + errForm;
       msgErr.style.display = "block";
       msgErr.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
@@ -1293,114 +1456,82 @@ function rendrePayPal() {
     cardErrEl.textContent = "";
     btn.disabled = true; btn.textContent = "Traitement sécurisé en cours…";
 
-    // ── Point 2 : Récupère l'instance Stripe synchronisée avec cet appartement ──
-    let stripeObjDynamic;
-    try {
-      stripeObjDynamic = getStripe(apptAuRendu);
-    } catch(e) {
-      cardErrEl.textContent = e.message;
-      btn.disabled = false; btn.textContent = `🔒 Payer ${calculerTotal().toFixed(2)} € par carte`;
-      cardErrEl.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
-
-    // ── Calcul du total au moment du clic ──
-    const detailFresh    = calculerPrixNuits(apptAuRendu, dateArrivee, dateDepart);
-    const nbFresh        = detailFresh.nb;
-    const nbEnfantsFresh = enfants;
-    const grasseFresh    = parseInt(document.getElementById("selectGrasse").value) || 0;
-    const animalFresh    = document.getElementById("checkAnimal").checked ? 15 : 0;
-    const prixMoyenFresh = nbFresh > 0 ? (detailFresh.total / nbFresh) : apptAuRendu.prixNuit;
-    const taxeFresh      = calculerTaxe(prixMoyenFresh, nbFresh, adultes + nbEnfantsFresh, nbEnfantsFresh);
-    const totalFresh     = detailFresh.total + grasseFresh + animalFresh + taxeFresh.total;
+    const detF = calculerPrixNuits(apptRef, dateArrivee, dateDepart);
+    const grasseF = parseInt(document.getElementById("selectGrasse").value) || 0;
+    const animalF = document.getElementById("checkAnimal").checked ? 15 : 0;
+    const prixMoyenF = detF.nb > 0 ? detF.total / detF.nb : apptRef.prixNuit;
+    const taxeF = calculerTaxe(prixMoyenF, detF.nb, adultes + enfants, enfants);
+    const totalF = detF.total + grasseF + animalF + taxeF.total;
 
     let paymentIntentOk = null;
     try {
-      // ── Point 1 : Données complètes envoyées au backend pour recalcul sécurisé ──
       const rep = await fetch(GAS_URL, {
         method: "POST",
         body: JSON.stringify({
-          action:        "creerPaiement",
-          apptId:        apptAuRendu.id,
-          montant:       Math.round(totalFresh * 100),
-          dateArrivee:   formatAffichage(dateArrivee),
-          dateDepart:    formatAffichage(dateDepart),
-          nbNuits:       nbFresh,
-          nbAdultes:     adultes,
-          nbEnfants:     nbEnfantsFresh,
-          optionGrasse:  grasseFresh,
-          optionAnimal:  animalFresh > 0 ? "Oui" : "Non",
-          description:   `${apptAuRendu.nom} · ${formatAffichage(dateArrivee)} → ${formatAffichage(dateDepart)}`,
-          email:         email
+          action: "creerPaiement",
+          apptId: apptRef.id,
+          montant: Math.round(totalF * 100),
+          dateArrivee: formatAffichage(dateArrivee),
+          dateDepart: formatAffichage(dateDepart),
+          nbNuits: detF.nb,
+          nbAdultes: adultes,
+          nbEnfants: enfants,
+          optionGrasse: grasseF,
+          optionAnimal: animalF > 0 ? "Oui" : "Non",
+          description: `${apptRef.nom} · ${formatAffichage(dateArrivee)} → ${formatAffichage(dateDepart)}`,
+          email
         })
       });
-      if (!rep.ok) throw new Error("Le serveur de paiement est momentanément indisponible. Merci de réessayer.");
+      if (!rep.ok) throw new Error("Serveur de paiement indisponible. Merci de réessayer.");
       const data = await rep.json();
       if (data.error) throw new Error(data.error);
 
-      // ── Point 2 : 3D Secure activé automatiquement par Stripe ──
-      const { error, paymentIntent } = await stripeObjDynamic.confirmCardPayment(
-        data.clientSecret,
-        {
-          payment_method: {
-            card: cardElementRef,
-            billing_details: { name: nom, email: email }
-          }
-        }
-      );
+      const stripeD = getStripe(apptRef);
+      const { error, paymentIntent } = await stripeD.confirmCardPayment(data.clientSecret, {
+        payment_method: { card: cardRef, billing_details: { name: nom, email } }
+      });
 
       if (error) {
         cardErrEl.textContent = "⚠️ " + error.message;
-        btn.disabled = false; btn.textContent = `🔒 Payer ${totalFresh.toFixed(2)} € par carte`;
+        btn.disabled = false; btn.textContent = `🔒 Payer ${totalF.toFixed(2)} € par carte`;
         cardErrEl.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
-
       if (!paymentIntent || paymentIntent.status !== "succeeded") {
         cardErrEl.textContent = "⚠️ Le paiement n'a pas été finalisé. Aucun débit n'a été effectué, vous pouvez réessayer.";
-        btn.disabled = false; btn.textContent = `🔒 Payer ${totalFresh.toFixed(2)} € par carte`;
+        btn.disabled = false; btn.textContent = `🔒 Payer ${totalF.toFixed(2)} € par carte`;
         cardErrEl.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
-
       paymentIntentOk = paymentIntent;
     } catch(err) {
       cardErrEl.textContent = "⚠️ Erreur : " + err.message;
-      btn.disabled = false; btn.textContent = `🔒 Payer ${totalFresh.toFixed(2)} € par carte`;
+      btn.disabled = false; btn.textContent = `🔒 Payer ${totalF.toFixed(2)} € par carte`;
       cardErrEl.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
 
-    // ── À PARTIR D'ICI : PAIEMENT STRIPE VALIDÉ (succeeded) — NE JAMAIS RÉACTIVER LE BOUTON PAYER ──
+    // ── PAIEMENT VALIDÉ (succeeded) : NE JAMAIS RÉACTIVER LE BOUTON PAYER ──
     container.innerHTML = "";
-    const cautionMontant = apptAuRendu.cautionMontant || 300;
-    const swiklyUrl      = apptAuRendu.swiklyUrl      || SWIKLY_URL;
-    const msgSuccesEl    = document.getElementById("msgSucces");
+    const msgSuccesEl = document.getElementById("msgSucces");
     document.getElementById("msgSuccesRef").textContent = `Référence de paiement Stripe : ${paymentIntentOk.id}`;
     document.getElementById("msgSuccesDetail").textContent = "Enregistrement de votre réservation et envoi de l'e-mail de confirmation…";
-    document.getElementById("btnSwiklyMontant").textContent = `🔒 Déposer ma caution de ${cautionMontant} €`;
-    document.getElementById("btnSwiklyLien").href = swiklyUrl;
+    document.getElementById("btnSwiklyMontant").textContent = `🔒 Déposer ma caution de ${apptRef.cautionMontant || 300} €`;
+    document.getElementById("btnSwiklyLien").href = apptRef.swiklyUrl || SWIKLY_URL;
     msgSuccesEl.style.display = "block";
     msgSuccesEl.scrollIntoView({ behavior: "smooth", block: "start" });
 
-    const grasseLabel = grasseFresh === 0 ? "Non" : grasseFresh === 10 ? "10h–12h (+10€)" : "12h–14h (+15€)";
+    const gLabel = grasseF === 0 ? "Non" : grasseF === 10 ? "10h–12h (+10€)" : "12h–14h (+15€)";
     const okConfirm = await envoyerConfirmationAvecRelance({
       action: "envoyerConfirmation",
-      nomVoyageur:      nom,
-      emailVoyageur:    email,
-      telephone:        tel,
-      nbPersonnes:      adultes + enfants,
-      nbEnfants:        nbEnfantsFresh,
-      apptNom:          apptAuRendu.nom,
-      dateArrivee:      formatAffichage(dateArrivee),
-      dateDepart:       formatAffichage(dateDepart),
-      nbNuits:          nbFresh,
-      prixNuits:        detailFresh.total,
-      optionGrasse:     grasseLabel,
-      optionAnimal:     animalFresh > 0 ? "Oui (+15€)" : "Non",
-      taxeSejour:       taxeFresh.total.toFixed(2),
-      prixTotal:        totalFresh.toFixed(2),
-      referencePaypal:  paymentIntentOk.id
+      nomVoyageur: nom, emailVoyageur: email, telephone: tel,
+      nbPersonnes: adultes + enfants, nbEnfants: enfants,
+      apptNom: apptRef.nom, dateArrivee: formatAffichage(dateArrivee),
+      dateDepart: formatAffichage(dateDepart), nbNuits: detF.nb,
+      prixNuits: detF.total, optionGrasse: gLabel,
+      optionAnimal: animalF > 0 ? "Oui (+15€)" : "Non",
+      taxeSejour: taxeF.total.toFixed(2), prixTotal: totalF.toFixed(2),
+      referencePaypal: paymentIntentOk.id
     });
 
     document.getElementById("msgSuccesDetail").textContent = okConfirm
@@ -1410,213 +1541,16 @@ function rendrePayPal() {
 }
 
 // ============================================================
-//  CARROUSEL PHOTOS STYLE AIRBNB (EFFET PEEK) & LIGHTBOX
-// ============================================================
-let galeriePhotos = [];
-let galerieIndex = 0;
-let galerieScrollTimer = null;
-
-function normaliserPhotos(liste) {
-  return (Array.isArray(liste) ? liste : [])
-    .map(p => {
-      if (typeof p === "string" && p.startsWith("http")) {
-        const m = p.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
-        const id = m ? m[1] : "";
-        return {
-          url: id ? `https://lh3.googleusercontent.com/d/${id}=w1200` : p,
-          fallbackUrl: id ? `https://drive.google.com/thumbnail?id=${id}&sz=w1200` : p
-        };
-      }
-      if (typeof p === "string" && p.trim()) {
-        const id = p.trim();
-        return {
-          url: `https://lh3.googleusercontent.com/d/${id}=w1200`,
-          fallbackUrl: `https://drive.google.com/thumbnail?id=${id}&sz=w1200`
-        };
-      }
-      if (p && p.url) return p;
-      return null;
-    })
-    .filter(Boolean);
-}
-
-function rendreGalerie(liste) {
-  galeriePhotos = normaliserPhotos(liste);
-  galerieIndex = 0;
-  const wrap = document.getElementById("galerieWrap");
-  const track = document.getElementById("galerieTrack");
-  const mos = document.getElementById("galerieMosaique");
-  if (!wrap || !track || !mos) return;
-  if (galeriePhotos.length === 0) {
-    wrap.classList.remove("visible");
-    return;
-  }
-  wrap.classList.add("visible");
-  const n = galeriePhotos.length;
-  const multi = n > 1;
-  document.getElementById("lbPrev").style.display = multi ? "flex" : "none";
-  document.getElementById("lbNext").style.display = multi ? "flex" : "none";
-
-  // 1) Mosaïque Desktop (1 grande + 2×2 à droite, repli propre si n < 5)
-  const nbMos = Math.min(5, n);
-  mos.className = "galerie-mosaique" + (nbMos < 5 ? ` n-${nbMos}` : "");
-  let mosHtml = "";
-  for (let i = 0; i < nbMos; i++) {
-    const p = galeriePhotos[i];
-    const cls = i === 0 ? "mos-item hero" : (nbMos === 4 && i === 1 ? "mos-item span-2" : "mos-item");
-    mosHtml += `
-      <div class="${cls}" onclick="ouvrirLightboxA(${i})">
-        <img src="${p.url}" alt="Photo ${i + 1}" loading="${i < 3 ? 'eager' : 'lazy'}"
-             onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${p.fallbackUrl || p.url}';}">
-      </div>
-    `;
-  }
-  if (n > 1) {
-    mosHtml += `<button type="button" class="btn-voir-photos" onclick="ouvrirLightboxA(0)">Voir ${n} photos</button>`;
-  }
-  mos.innerHTML = mosHtml;
-
-  // 2) Carrousel Peek Mobile (74%)
-  track.innerHTML = galeriePhotos.map((p, idx) => `
-    <div class="galerie-slide ${idx === 0 ? 'is-active' : ''}" data-idx="${idx}" onclick="clicSlide(${idx})">
-      <div class="galerie-slide-inner">
-        <img src="${p.url}" alt="Photo ${idx + 1}" loading="${idx < 3 ? 'eager' : 'lazy'}"
-             onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${p.fallbackUrl || p.url}';}">
-      </div>
-    </div>
-  `).join("");
-
-  track.onscroll = () => {
-    clearTimeout(galerieScrollTimer);
-    galerieScrollTimer = setTimeout(synchroniserIndexDepuisScroll, 45);
-  };
-
-  majAffichagePhoto(false);
-}
-
-function ouvrirLightboxA(idx) {
-  if (galeriePhotos.length === 0) return;
-  galerieIndex = Math.max(0, Math.min(idx, galeriePhotos.length - 1));
-  ouvrirLightbox();
-}
-
-function synchroniserIndexDepuisScroll() {
-  const track = document.getElementById("galerieTrack");
-  if (!track || galeriePhotos.length === 0) return;
-  const centre = track.scrollLeft + track.clientWidth / 2;
-  let meilleurIdx = galerieIndex;
-  let distMin = Infinity;
-  track.querySelectorAll(".galerie-slide").forEach((el, idx) => {
-    const elCentre = el.offsetLeft + el.offsetWidth / 2;
-    const dist = Math.abs(elCentre - centre);
-    if (dist < distMin) { distMin = dist; meilleurIdx = idx; }
-  });
-  if (meilleurIdx !== galerieIndex) {
-    galerieIndex = meilleurIdx;
-    majAffichagePhoto(false);
-  }
-}
-
-function clicSlide(idx) {
-  if (idx === galerieIndex) {
-    ouvrirLightbox();
-  } else {
-    allerPhoto(idx);
-  }
-}
-
-function majAffichagePhoto(scrollerTrack) {
-  if (galeriePhotos.length === 0) return;
-  const p = galeriePhotos[galerieIndex];
-
-  document.querySelectorAll(".galerie-slide").forEach((el, idx) => {
-    el.classList.toggle("is-active", idx === galerieIndex);
-  });
-
-  if (scrollerTrack) {
-    const track = document.getElementById("galerieTrack");
-    const slide = track && track.children[galerieIndex];
-    if (slide) {
-      const targetLeft = slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2;
-      track.scrollTo({ left: targetLeft, behavior: "smooth" });
-    }
-  }
-
-  const lbImg = document.getElementById("lightboxImg");
-  if (lbImg) {
-    lbImg.dataset.fb = "";
-    lbImg.onerror = () => {
-      if (!lbImg.dataset.fb) { lbImg.dataset.fb = "1"; lbImg.src = p.fallbackUrl || p.url; }
-    };
-    lbImg.src = p.url;
-  }
-
-  const label = `${galerieIndex + 1} / ${galeriePhotos.length}`;
-  document.getElementById("galerieCompteur").textContent = label;
-  document.getElementById("lightboxCounter").textContent = label;
-}
-
-function changerPhoto(delta) {
-  if (galeriePhotos.length <= 1) return;
-  galerieIndex = (galerieIndex + delta + galeriePhotos.length) % galeriePhotos.length;
-  majAffichagePhoto(true);
-}
-
-function allerPhoto(idx) {
-  if (idx < 0 || idx >= galeriePhotos.length) return;
-  galerieIndex = idx;
-  majAffichagePhoto(true);
-}
-
-function ouvrirLightbox() {
-  if (galeriePhotos.length === 0) return;
-  majAffichagePhoto(false);
-  document.getElementById("lightbox").classList.add("open");
-}
-
-function fermerLightbox() {
-  document.getElementById("lightbox").classList.remove("open");
-}
-
-// Swipe tactile dans la lightbox + clavier Escape / flèches
-(function initLightboxSwipeEtClavier() {
-  let startX = 0;
-  const lb = document.getElementById("lightbox");
-  if (lb) {
-    lb.addEventListener("touchstart", e => {
-      if (e.touches && e.touches.length === 1) startX = e.touches[0].clientX;
-    }, { passive: true });
-    lb.addEventListener("touchend", e => {
-      if (!e.changedTouches || e.changedTouches.length !== 1) return;
-      const dx = e.changedTouches[0].clientX - startX;
-      if (Math.abs(dx) > 40) changerPhoto(dx < 0 ? 1 : -1);
-    }, { passive: true });
-  }
-  document.addEventListener("keydown", e => {
-    if (!lb || !lb.classList.contains("open")) return;
-    if (e.key === "Escape") fermerLightbox();
-    else if (e.key === "ArrowLeft") changerPhoto(-1);
-    else if (e.key === "ArrowRight") changerPhoto(1);
-  });
-})();
-
-// ============================================================
 //  UTILITAIRES
 // ============================================================
 function formatDate(d) {
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 function formatAffichage(d) {
   return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
 }
 function afficherEtape(id) { document.getElementById(id).classList.add("active"); }
 function cacherEtape(id)   { document.getElementById(id).classList.remove("active"); }
-
-// Recalcule la taxe quand le nb de personnes change
-document.addEventListener("DOMContentLoaded", () => {
-  const inp = document.getElementById("inputPersonnes");
-  if (inp) inp.addEventListener("input", majTotal);
-});
 </script>
 </body>
 </html>
