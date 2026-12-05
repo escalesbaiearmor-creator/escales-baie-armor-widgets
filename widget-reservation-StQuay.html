@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Réservation — Escales Baie d'Armor</title>
-<script src="https://js.stripe.com/v3/"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600;700&display=swap">
+<script src="https://js.stripe.com/v3/" defer></script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600;700&display=swap');
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
     --bleu:      #1a3c5e;
@@ -15,7 +17,7 @@
     --fond:      #f7f5f0;
     --blanc:     #ffffff;
     --gris:      #e8e4dd;
-    --gris-txt:  #8a8070;
+    --gris-txt:  #635b4f;
     --rouge:     #c0392b;
     --vert:      #27ae60;
     --ombre:     0 4px 24px rgba(26,60,94,.10);
@@ -33,12 +35,23 @@
   }
   .page { max-width: 900px; margin: 0 auto; padding: 16px 16px 0; }
 
-  /* ── LOADER / ERREUR PAGE ── */
+  /* ── LOADER SQUELETTE (réduit le CLS dans Google Sites) / ERREUR PAGE ── */
   .page-loader {
-    display: flex; align-items: center; justify-content: center;
-    min-height: 60vh; flex-direction: column; gap: 12px;
-    color: var(--gris-txt); font-size: .9rem;
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 8px 0 24px; color: var(--gris-txt); font-size: .9rem;
   }
+  .skel {
+    background: linear-gradient(90deg, #eae6df 25%, #f3f0ea 50%, #eae6df 75%);
+    background-size: 200% 100%; animation: skel-shine 1.3s infinite linear;
+    border-radius: var(--radius);
+  }
+  .skel-title { height: 30px; width: 65%; border-radius: 8px; }
+  .skel-meta  { height: 18px; width: 40%; border-radius: 6px; }
+  .skel-hero  { height: 340px; width: 100%; }
+  .skel-row   { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .skel-card  { height: 120px; width: 100%; }
+  @media (max-width: 767px) { .skel-hero { height: 225px; } .skel-row { grid-template-columns: 1fr; } }
+  @keyframes skel-shine { to { background-position: -200% 0; } }
   .page-erreur {
     background: #fdecea; color: var(--rouge);
     border-radius: var(--radius); padding: 20px;
@@ -163,9 +176,17 @@
   .car-nav-btn:hover { background: var(--bleu); }
   .car-prev { left: 8px; }
   .car-next { right: 8px; }
-  .car-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-  .car-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.32); border: none; cursor: pointer; padding: 0; }
-  .car-dot.actif { background: var(--or); }
+  .car-dots { display: flex; justify-content: center; gap: 4px; margin-top: 10px; flex-wrap: wrap; }
+  .car-dot {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: transparent; border: none; cursor: pointer; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .car-dot::after {
+    content: ""; width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,.35); transition: background .2s, transform .2s;
+  }
+  .car-dot.actif::after { background: var(--or); transform: scale(1.25); }
 
   /* ── CARTES INFO, POINTS FORTS, ÉQUIPEMENTS, DESCRIPTION, OSM, YT ── */
   .carte { background: var(--blanc); border-radius: var(--radius); box-shadow: var(--ombre); padding: 18px 20px; margin-bottom: 14px; }
@@ -433,11 +454,17 @@
      PAGE LOGEMENT COMPLÈTE
      ═══════════════════════════════════════════ -->
 <div class="page">
-  <div class="page-loader" id="page-loader">
-    <span class="spinner"></span>Chargement…
+  <div class="page-loader" id="page-loader" aria-live="polite" aria-label="Chargement du logement">
+    <div class="skel skel-title"></div>
+    <div class="skel skel-meta"></div>
+    <div class="skel skel-hero"></div>
+    <div class="skel-row">
+      <div class="skel skel-card"></div>
+      <div class="skel skel-card"></div>
+    </div>
   </div>
 
-  <div id="page-erreur" class="page-erreur" style="display:none">
+  <div id="page-erreur" class="page-erreur" role="alert" style="display:none">
     ⚠️ Impossible de charger les informations du logement.<br>
     <button type="button" class="btn-retry" onclick="initialiserPage()">🔄 Réessayer</button>
   </div>
@@ -497,7 +524,7 @@
     <!-- CARTE OSM -->
     <div class="carte" id="osm-zone" style="display:none">
       <h2>📍 Localisation</h2>
-      <iframe id="osm-iframe" class="osm-iframe" loading="lazy"></iframe>
+      <iframe id="osm-iframe" class="osm-iframe" title="Carte de localisation du logement" loading="lazy"></iframe>
       <a id="osm-lien" href="#" target="_blank" rel="noopener" class="osm-lien">↗ Ouvrir dans OpenStreetMap</a>
     </div>
 
@@ -505,7 +532,7 @@
     <div class="carte" id="yt-zone" style="display:none">
       <h2 id="yt-titre" style="margin-bottom:14px">🎬 Découvrez la destination</h2>
       <div class="yt-responsive">
-        <iframe id="yt-iframe" allowfullscreen
+        <iframe id="yt-iframe" title="Vidéo de présentation de la destination" loading="lazy" allowfullscreen
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
       </div>
     </div>
@@ -543,7 +570,7 @@
 <!-- ═══════════════════════════════════════════
      CARROUSEL PLEIN ÉCRAN (LIGHTBOX)
      ═══════════════════════════════════════════ -->
-<div class="carrousel-overlay" id="carrousel-overlay">
+<div class="carrousel-overlay" id="carrousel-overlay" role="dialog" aria-modal="true" aria-label="Galerie photos plein écran">
   <div class="carrousel-box">
     <div class="carrousel-top">
       <span id="car-compteur">1 / 1</span>
@@ -561,11 +588,11 @@
 <!-- ═══════════════════════════════════════════
      MODALE RÉSERVATION (CHANTIER 1)
      ═══════════════════════════════════════════ -->
-<div class="modale-resa-overlay" id="modale-resa">
+<div class="modale-resa-overlay" id="modale-resa" role="dialog" aria-modal="true" aria-labelledby="titre-modale-resa">
   <div class="modale-resa-box">
     <div class="modale-resa-entete">
-      <h2>Votre réservation</h2>
-      <button type="button" class="btn-fermer-modale-resa" onclick="fermerModaleResa()">✕ Fermer</button>
+      <h2 id="titre-modale-resa">Votre réservation</h2>
+      <button type="button" class="btn-fermer-modale-resa" onclick="fermerModaleResa()" aria-label="Fermer la fenêtre de réservation">✕ Fermer</button>
     </div>
 
     <!-- Étape 1 : mode multi -->
@@ -579,7 +606,7 @@
     <!-- Étape 2 : calendrier -->
     <div class="carte-m etape" id="etape2">
       <h2><span class="badge" id="badgeCal">1</span> Sélectionnez vos dates</h2>
-      <p class="cal-instruction" id="calInstruction">Sélectionnez votre date d'arrivée</p>
+      <p class="cal-instruction" id="calInstruction" aria-live="polite">Sélectionnez votre date d'arrivée</p>
       <div id="zoneCalendrier">
         <div class="loader"><span class="spinner"></span>Chargement des disponibilités…</div>
       </div>
@@ -597,7 +624,7 @@
     <div class="carte-m etape" id="etape3">
       <h2><span class="badge" id="badgeOptions">2</span> Options</h2>
       <div class="select-wrapper form-groupe">
-        <label>🛏️ Grasse matinée</label>
+        <label for="selectGrasse">🛏️ Grasse matinée</label>
         <select id="selectGrasse" onchange="majTotal()">
           <option value="0">Non merci</option>
           <option value="10">Départ entre 10h–12h (+10 €)</option>
@@ -670,7 +697,7 @@
       </div>
 
       <div id="stripe-button-container"></div>
-      <div class="msg-erreur" id="msgErreur">Merci de remplir tous les champs avant de payer.</div>
+      <div class="msg-erreur" id="msgErreur" role="alert" aria-live="assertive">Merci de remplir tous les champs avant de payer.</div>
       <div class="msg-succes" id="msgSucces">
         ✅ <strong>Paiement confirmé !</strong><br>
         <span id="msgSuccesDetail" style="display:inline-block;margin-top:4px;font-size:.88rem;color:#1e6b3e;">Un email de confirmation vous a été envoyé.</span>
@@ -983,7 +1010,7 @@ function rendreGalerie(liste) {
     const cls = i === 0 ? "mos-item hero" : (nbMos === 4 && i === 1 ? "mos-item span-2" : "mos-item");
     mosHtml += `
       <div class="${cls}" onclick="ouvrirCarrousel(${i})">
-        <img src="${p.url}" alt="Photo ${i + 1}" loading="${i < 3 ? 'eager' : 'lazy'}"
+        <img src="${p.url}" alt="Photo ${i + 1}" loading="${i < 3 ? 'eager' : 'lazy'}" decoding="async" ${i === 0 ? 'fetchpriority="high"' : ''}
              onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${p.fallbackUrl}';}">
       </div>
     `;
@@ -997,7 +1024,7 @@ function rendreGalerie(liste) {
   track.innerHTML = galeriePhotos.map((p, idx) => `
     <div class="galerie-slide ${idx === 0 ? 'is-active' : ''}" data-idx="${idx}" onclick="clicSlideMobile(${idx})">
       <div class="galerie-slide-inner">
-        <img src="${p.url}" alt="Photo ${idx + 1}" loading="${idx < 3 ? 'eager' : 'lazy'}"
+        <img src="${p.url}" alt="Photo ${idx + 1}" loading="${idx < 3 ? 'eager' : 'lazy'}" decoding="async" ${idx === 0 ? 'fetchpriority="high"' : ''}
              onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${p.fallbackUrl}';}">
       </div>
     </div>
@@ -1101,10 +1128,16 @@ function majCar() {
     if (Math.abs(dx) > 40) navCar(dx < 0 ? 1 : -1);
   }, { passive: true });
   document.addEventListener("keydown", e => {
-    if (!ov.classList.contains("visible")) return;
-    if (e.key === "ArrowLeft") navCar(-1);
-    if (e.key === "ArrowRight") navCar(1);
-    if (e.key === "Escape") fermerCarrousel();
+    if (ov.classList.contains("visible")) {
+      if (e.key === "ArrowLeft") navCar(-1);
+      if (e.key === "ArrowRight") navCar(1);
+      if (e.key === "Escape") fermerCarrousel();
+      return;
+    }
+    const mod = document.getElementById("modale-resa");
+    if (e.key === "Escape" && mod && mod.classList.contains("visible")) {
+      fermerModaleResa();
+    }
   });
 })();
 
@@ -1552,7 +1585,7 @@ function rendrePayPal() {
       <strong id="rappelTotalPayer">${totalInit} €</strong>
     </div>
     <div id="card-element" style="padding:13px 14px;border:1.5px solid var(--gris);border-radius:8px;background:var(--fond);margin-bottom:10px"></div>
-    <div id="card-errors" style="color:var(--rouge);font-size:.86rem;margin-bottom:8px"></div>
+    <div id="card-errors" role="alert" aria-live="assertive" style="color:var(--rouge);font-size:.86rem;margin-bottom:8px"></div>
     <button type="button" class="btn-payer" id="btnPayer">🔒 Payer ${totalInit} € par carte</button>
     <div class="reassurance-box">
       <div class="reassurance-grid">

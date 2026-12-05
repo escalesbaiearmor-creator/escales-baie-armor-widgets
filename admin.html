@@ -4,8 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin — Escales Baie d'Armor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@400;500;600;700&display=swap">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@400;500;600;700&display=swap');
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
     --bleu:      #1a3c5e;
@@ -14,7 +16,7 @@
     --fond:      #f0ede8;
     --blanc:     #ffffff;
     --gris:      #e2ddd8;
-    --gris-txt:  #787062;
+    --gris-txt:  #635b4f;
     --rouge:     #c0392b;
     --vert:      #27ae60;
     --orange:    #d97706;
@@ -377,6 +379,7 @@
     header .subtitle { display: none; }
     .container { padding: 12px 10px 32px; }
     .card, .panel { padding: 14px; }
+    .btn-sm, .photo-btn { min-height: 38px; padding: 8px 10px; }
   }
 
   .loader-overlay {
@@ -400,9 +403,10 @@
   <div class="login-box">
     <div class="logo">Escales Baie d'Armor</div>
     <div class="sous-logo">Tableau de bord &amp; Administration</div>
+    <label for="inputPassword" style="display:block;text-align:left;font-size:.76rem;font-weight:600;color:var(--bleu);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Mot de passe administrateur</label>
     <input type="password" id="inputPassword" placeholder="Mot de passe" autocomplete="current-password" onkeydown="if(event.key==='Enter')seConnecter()">
-    <button class="btn-primary" onclick="seConnecter()">Se connecter</button>
-    <div class="msg-login-erreur" id="msgLoginErreur">Mot de passe incorrect</div>
+    <button type="button" class="btn-primary" id="btnLogin" onclick="seConnecter()">Se connecter</button>
+    <div class="msg-login-erreur" id="msgLoginErreur" role="alert" aria-live="assertive">Mot de passe incorrect</div>
   </div>
 </div>
 
@@ -426,7 +430,7 @@
   </nav>
 
   <div class="container">
-    <div class="notif" id="notif"></div>
+    <div class="notif" id="notif" role="status" aria-live="polite"></div>
 
     <!-- ===================================================== -->
     <!--  VUE 1 : PLANNING CONSOLIDÉ + ACTIONS RAPIDES         -->
@@ -435,7 +439,7 @@
       <div class="card">
         <div class="card-title">
           <span>📅 Planning consolidé multi-logements</span>
-          <button class="btn-sec" onclick="toggleBlocageForm()">🔒 + Bloquer des dates</button>
+          <button type="button" class="btn-sec" onclick="toggleBlocageForm()">🔒 + Bloquer des dates</button>
         </div>
 
         <!-- Formulaire blocage manuel -->
@@ -443,22 +447,22 @@
           <div style="font-weight:600;margin-bottom:10px;font-size:.9rem;">Ajouter un blocage manuel (ferme le site + export iCal Airbnb)</div>
           <div class="block-grid">
             <div>
-              <label style="display:block;font-size:.72rem;font-weight:600;margin-bottom:4px;">Logement</label>
+              <label for="blkAppt" style="display:block;font-size:.72rem;font-weight:600;margin-bottom:4px;">Logement</label>
               <select id="blkAppt"></select>
             </div>
             <div>
-              <label style="display:block;font-size:.72rem;font-weight:600;margin-bottom:4px;">Début (1re nuit)</label>
+              <label for="blkDebut" style="display:block;font-size:.72rem;font-weight:600;margin-bottom:4px;">Début (1re nuit)</label>
               <input type="date" id="blkDebut">
             </div>
             <div>
-              <label style="display:block;font-size:.72rem;font-weight:600;margin-bottom:4px;">Fin (jour départ)</label>
+              <label for="blkFin" style="display:block;font-size:.72rem;font-weight:600;margin-bottom:4px;">Fin (jour départ)</label>
               <input type="date" id="blkFin">
             </div>
             <div>
-              <label style="display:block;font-size:.72rem;font-weight:600;margin-bottom:4px;">Motif</label>
+              <label for="blkMotif" style="display:block;font-size:.72rem;font-weight:600;margin-bottom:4px;">Motif</label>
               <input type="text" id="blkMotif" placeholder="ex: Travaux, Perso…">
             </div>
-            <button class="btn-save" onclick="enregistrerBlocage()">Bloquer</button>
+            <button type="button" class="btn-save" id="btnBloquer" onclick="enregistrerBlocage()">Bloquer</button>
           </div>
         </div>
 
@@ -615,23 +619,27 @@ function afficherNotif(msg, type) {
 async function seConnecter() {
   password = document.getElementById("inputPassword").value;
   if (!password) return;
-  document.getElementById("msgLoginErreur").style.display = "none";
+  const btn = document.getElementById("btnLogin");
+  const errEl = document.getElementById("msgLoginErreur");
+  errEl.style.display = "none";
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Connexion…"; }
   afficherLoader(true);
   try {
     const ok = await chargerDashboard();
     if (!ok) {
-      document.getElementById("msgLoginErreur").style.display = "block";
-      afficherLoader(false);
+      errEl.style.display = "block";
       return;
     }
     document.getElementById("loginPage").style.display = "none";
     document.getElementById("app").classList.add("visible");
     toutRendre();
   } catch(e) {
-    document.getElementById("msgLoginErreur").textContent = "Erreur de connexion au serveur";
-    document.getElementById("msgLoginErreur").style.display = "block";
+    errEl.innerHTML = 'Erreur de connexion au serveur. <button type="button" class="btn-sm" style="margin-left:6px" onclick="seConnecter()">🔄 Réessayer</button>';
+    errEl.style.display = "block";
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Se connecter"; }
+    afficherLoader(false);
   }
-  afficherLoader(false);
 }
 
 async function chargerDashboard() {
@@ -979,6 +987,8 @@ async function enregistrerBlocage() {
     afficherNotif("⚠️ Choisissez une date de fin postérieure à la date de début.", "erreur");
     return;
   }
+  const btn = document.getElementById("btnBloquer");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Blocage…"; }
   afficherLoader(true);
   try {
     const rep = await fetch(GAS_URL, {
@@ -997,9 +1007,11 @@ async function enregistrerBlocage() {
       afficherNotif("❌ " + (res.error || "Erreur"), "erreur");
     }
   } catch(e) {
-    afficherNotif("❌ Erreur réseau lors du blocage.", "erreur");
+    afficherNotif("❌ Erreur réseau lors du blocage. Réessayez dans un instant.", "erreur");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Bloquer"; }
+    afficherLoader(false);
   }
-  afficherLoader(false);
 }
 
 async function supprimerBlocage(blocageId) {
