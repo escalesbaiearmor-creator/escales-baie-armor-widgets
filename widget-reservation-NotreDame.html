@@ -1526,6 +1526,10 @@ function majTotal() {
   total += taxe.total;
 
   document.getElementById("recapTotal").textContent = `${total.toFixed(2)} €`;
+  const btnPrixFlottant = document.getElementById("btn-prix");
+  if (btnPrixFlottant) {
+    btnPrixFlottant.textContent = ` · ${total.toFixed(2)} € TTC (${det.nb} nuit${det.nb > 1 ? "s" : ""})`;
+  }
   const bp = document.getElementById("btnPayer");
   if (bp && !bp.disabled) bp.textContent = `🔒 Payer ${total.toFixed(2)} € par carte`;
   const rp = document.getElementById("rappelTotalPayer");
@@ -1662,6 +1666,8 @@ function rendrePayPal() {
           optionGrasse: grasseF,
           optionAnimal: animalF > 0 ? "Oui" : "Non",
           description: `${apptRef.nom} · ${formatAffichage(dateArrivee)} → ${formatAffichage(dateDepart)}`,
+          nomVoyageur: nom,
+          telephone: tel,
           email
         })
       });
