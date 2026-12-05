@@ -575,7 +575,7 @@
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbwIAKkMlKJRPa8Ue8KJjK8p168YRiW6nkSklOFFFZLp-9S7UcmQIFHtx0WX37Rskkd_/exec";
 
-let password = "";
+let adminToken = "";
 let appartements = [];
 let reservations = [];
 let blocages = [];
@@ -615,16 +615,55 @@ function afficherNotif(msg, type) {
   el._t = setTimeout(() => { el.className = "notif"; }, 4500);
 }
 
-// ── CONNEXION & CHARGEMENT DASHBOARD ──
+async function postAdmin(payload) {
+  const rep = await fetch(GAS_URL, {
+    method: "POST",
+    body: JSON.stringify({ ...payload, token: adminToken })
+  });
+  if (!rep.ok) throw new Error("Erreur HTTP " + rep.status);
+  const data = await rep.json();
+  if (data && data.sessionExpired) {
+    forcerDeconnexion("Session expirée (2 h). Veuillez vous reconnecter.");
+    throw new Error(data.error || "Session expirée");
+  }
+  return data;
+}
+
+function forcerDeconnexion(msg) {
+  adminToken = ""; appartements = []; reservations = []; blocages = []; icalEventsByAppt = {}; photosCache = {};
+  document.getElementById("loginPage").style.display = "flex";
+  document.getElementById("app").classList.remove("visible");
+  document.getElementById("inputPassword").value = "";
+  if (msg) {
+    const errEl = document.getElementById("msgLoginErreur");
+    errEl.textContent = msg;
+    errEl.style.display = "block";
+  }
+}
+
+// ── CONNEXION & CHARGEMENT DASHBOARD (TOKEN TEMPORAIRE 2H) ──
 async function seConnecter() {
-  password = document.getElementById("inputPassword").value;
-  if (!password) return;
+  const pwdSaisi = document.getElementById("inputPassword").value;
+  if (!pwdSaisi) return;
   const btn = document.getElementById("btnLogin");
   const errEl = document.getElementById("msgLoginErreur");
   errEl.style.display = "none";
   if (btn) { btn.disabled = true; btn.textContent = "⏳ Connexion…"; }
   afficherLoader(true);
   try {
+    const rep = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "adminLogin", password: pwdSaisi })
+    });
+    const auth = await rep.json();
+    if (!auth.success || !auth.token) {
+      errEl.textContent = auth.error || "Mot de passe incorrect";
+      errEl.style.display = "block";
+      return;
+    }
+    adminToken = auth.token;
+    document.getElementById("inputPassword").value = ""; // ne jamais conserver le mot de passe en mémoire/DOM
+
     const ok = await chargerDashboard();
     if (!ok) {
       errEl.style.display = "block";
@@ -643,11 +682,7 @@ async function seConnecter() {
 }
 
 async function chargerDashboard() {
-  const rep = await fetch(GAS_URL, {
-    method: "POST",
-    body: JSON.stringify({ action: "getAdminDashboard", password })
-  });
-  const data = await rep.json();
+  const data = await postAdmin({ action: "getAdminDashboard" });
   if (data.error) {
     document.getElementById("msgLoginErreur").textContent = data.error;
     return false;
@@ -662,23 +697,26 @@ async function chargerDashboard() {
 async function rafraichirTout() {
   afficherLoader(true);
   try {
-    await fetch(GAS_URL, { method: "POST", body: JSON.stringify({ action: "viderCache", password }) });
+    await postAdmin({ action: "viderCache" });
     const ok = await chargerDashboard();
     if (ok) {
       toutRendre();
       afficherNotif("✅ Cache vidé et planning synchronisé.", "succes");
     }
   } catch(e) {
-    afficherNotif("❌ Impossible d'actualiser.", "erreur");
+    afficherNotif("❌ Impossible d'actualiser : " + e.message, "erreur");
   }
   afficherLoader(false);
 }
 
-function seDeconnecter() {
-  password = ""; appartements = []; reservations = []; blocages = []; icalEventsByAppt = {};
-  document.getElementById("loginPage").style.display = "flex";
-  document.getElementById("app").classList.remove("visible");
-  document.getElementById("inputPassword").value = "";
+async function seDeconnecter() {
+  const tok = adminToken;
+  forcerDeconnexion("");
+  if (tok) {
+    try {
+      await fetch(GAS_URL, { method: "POST", body: JSON.stringify({ action: "adminLogout", token: tok }) });
+    } catch(e) {}
+  }
 }
 
 function changerVue(nom) {
@@ -991,11 +1029,7 @@ async function enregistrerBlocage() {
   if (btn) { btn.disabled = true; btn.textContent = "⏳ Blocage…"; }
   afficherLoader(true);
   try {
-    const rep = await fetch(GAS_URL, {
-      method: "POST",
-      body: JSON.stringify({ action: "saveBlocage", password, apptId, debut, fin, motif })
-    });
-    const res = await rep.json();
+    const res = await postAdmin({ action: "saveBlocage", apptId, debut, fin, motif });
     if (res.success) {
       blocages.push(res.blocage);
       document.getElementById("blkMotif").value = "";
@@ -1018,11 +1052,7 @@ async function supprimerBlocage(blocageId) {
   if (!confirm("Débloquer ces dates ?")) return;
   afficherLoader(true);
   try {
-    const rep = await fetch(GAS_URL, {
-      method: "POST",
-      body: JSON.stringify({ action: "deleteBlocage", password, blocageId })
-    });
-    const res = await rep.json();
+    const res = await postAdmin({ action: "deleteBlocage", blocageId });
     if (res.success) {
       blocages = blocages.filter(b => b.id !== blocageId);
       document.getElementById("detailBox").classList.remove("visible");
@@ -1088,11 +1118,7 @@ async function sauvegarderTarifsRapides() {
   }));
 
   try {
-    const rep = await fetch(GAS_URL, {
-      method: "POST",
-      body: JSON.stringify({ action: "saveAdminConfig", password, appartements: maj })
-    });
-    const res = await rep.json();
+    const res = await postAdmin({ action: "saveAdminConfig", appartements: maj });
     if (res.success) {
       await chargerDashboard();
       toutRendre();
@@ -1486,12 +1512,7 @@ async function chargerPhotosDrive(i, afficherToast) {
   }
 
   try {
-    const rep = await fetch(GAS_URL, {
-      method: "POST",
-      body: JSON.stringify({ action: "listPhotosDrive", password, apptId: appt.id })
-    });
-    if (!rep.ok) throw new Error("Erreur HTTP " + rep.status);
-    const res = await rep.json();
+    const res = await postAdmin({ action: "listPhotosDrive", apptId: appt.id });
     if (res.error) throw new Error(res.error);
     photosCache[appt.id] = res.photos || [];
     appt.photos = photosCache[appt.id].map(p => p.id || p.url).filter(Boolean);
@@ -1552,18 +1573,13 @@ async function uploaderPhotosDrive(i, inputEl) {
     status.textContent = `⏳ Compression & envoi ${idx + 1}/${files.length} (${files[idx].name})…`;
     try {
       const comp = await compresserImage(files[idx], 1600, 0.82);
-      const rep = await fetch(GAS_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "uploadPhotoDrive",
-          password,
-          apptId: appt.id,
-          fileName: comp.fileName,
-          mimeType: comp.mimeType,
-          base64Data: comp.base64Data
-        })
+      const res = await postAdmin({
+        action: "uploadPhotoDrive",
+        apptId: appt.id,
+        fileName: comp.fileName,
+        mimeType: comp.mimeType,
+        base64Data: comp.base64Data
       });
-      const res = await rep.json();
       if (res.error) throw new Error(res.error);
       photosCache[appt.id].push(res.photo);
       appt.photos = photosCache[appt.id].map(p => p.id);
@@ -1585,11 +1601,7 @@ async function persisterOrdrePhotos(i) {
   appt.photos = ids;
   rendreGrillePhotos(i);
   try {
-    const rep = await fetch(GAS_URL, {
-      method: "POST",
-      body: JSON.stringify({ action: "savePhotosOrder", password, apptId: appt.id, photoIds: ids })
-    });
-    const res = await rep.json();
+    const res = await postAdmin({ action: "savePhotosOrder", apptId: appt.id, photoIds: ids });
     if (res.error) throw new Error(res.error);
     afficherNotif("✅ Ordre des photos enregistré.", "succes");
   } catch(e) {
@@ -1622,11 +1634,7 @@ async function supprimerPhotoDrive(i, fileId) {
   if (!appt || !confirm("Supprimer cette photo ?\n(Elle sera placée dans la corbeille Google Drive pendant 30 jours.)")) return;
   afficherLoader(true);
   try {
-    const rep = await fetch(GAS_URL, {
-      method: "POST",
-      body: JSON.stringify({ action: "deletePhotoDrive", password, apptId: appt.id, fileId })
-    });
-    const res = await rep.json();
+    const res = await postAdmin({ action: "deletePhotoDrive", apptId: appt.id, fileId });
     if (res.error) throw new Error(res.error);
     photosCache[appt.id] = (photosCache[appt.id] || []).filter(p => p.id !== fileId);
     appt.photos = photosCache[appt.id].map(p => p.id);
@@ -1762,11 +1770,7 @@ async function sauvegarder() {
   }));
 
   try {
-    const rep = await fetch(GAS_URL, {
-      method: "POST",
-      body: JSON.stringify({ action: "saveAdminConfig", password, appartements: data })
-    });
-    const result = await rep.json();
+    const result = await postAdmin({ action: "saveAdminConfig", appartements: data });
     if (result.success) {
       await chargerDashboard();
       toutRendre();
