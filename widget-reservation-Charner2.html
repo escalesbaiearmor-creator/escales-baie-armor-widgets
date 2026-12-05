@@ -707,6 +707,9 @@ const TAXE_CONFIG_PAR_APPT = {
 function normId(id) {
   return String(id || "").trim().replace(/[\s_]+/g, "_").toLowerCase();
 }
+function echapper(s) {
+  return String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
 function parseYMD(str) {
   if (!str) return null;
   const m = String(str).match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -809,7 +812,7 @@ function afficherInfosAppt(appt) {
   const metaEl = document.getElementById("appt-meta");
   const metaItems = [desc.ville, desc.type, desc.capacite].filter(Boolean);
   let metaHtml = metaItems.length
-    ? metaItems.map(m => `<span>${m}</span>`).join("")
+    ? metaItems.map(m => `<span>${echapper(m)}</span>`).join("")
     : `<span>À partir de <strong>${prixAppel} €/nuit</strong></span>`;
   if (appt.promoActive && appt.promoPct > 0) {
     metaHtml += `<span class="pill-promo">⚡ -${appt.promoPct}% dernière minute</span>`;
@@ -834,7 +837,7 @@ function afficherInfosAppt(appt) {
     } else {
       badge.style.display = "none";
     }
-    document.getElementById("avis-liste").innerHTML = avisListe.map(a => `<div class="avis-item">${a}</div>`).join("");
+    document.getElementById("avis-liste").innerHTML = avisListe.map(a => `<div class="avis-item">${echapper(a)}</div>`).join("");
   } else {
     avisCarte.style.display = "none";
   }
@@ -854,7 +857,7 @@ function afficherInfosAppt(appt) {
       const suiteEl = document.getElementById("desc-suite");
       suiteEl.innerHTML = desc.descComplete
         .split("\n").filter(l => l.trim())
-        .map(l => `<p style="margin-bottom:6px">${l}</p>`).join("");
+        .map(l => `<p style="margin-bottom:6px">${echapper(l)}</p>`).join("");
       document.getElementById("btn-lire").style.display = "inline-block";
     }
   }
@@ -917,14 +920,14 @@ function rendreInfosGrid(desc) {
     nbCartes++;
     html += `<div class="carte" style="margin-bottom:0">
       <h2>✨ Points forts</h2>
-      <ul class="points-liste">${points.map(p => `<li>${p}</li>`).join("")}</ul>
+      <ul class="points-liste">${points.map(p => `<li>${echapper(p)}</li>`).join("")}</ul>
     </div>`;
   }
   if (equips.length) {
     nbCartes++;
     html += `<div class="carte" style="margin-bottom:0">
       <h2>🏠 Équipements</h2>
-      <ul class="equip-grille">${equips.map(e => `<li class="equip-item">${e}</li>`).join("")}</ul>
+      <ul class="equip-grille">${equips.map(e => `<li class="equip-item">${echapper(e)}</li>`).join("")}</ul>
     </div>`;
   }
   grid.classList.toggle("single", nbCartes === 1);
@@ -1536,7 +1539,7 @@ function rendrePayPal() {
   let stripeObj;
   try { stripeObj = getStripe(apptSelectionne); }
   catch(e) {
-    container.innerHTML = `<div style="color:var(--rouge);font-size:.88rem;padding:10px">⚠️ ${e.message}</div>`;
+    container.innerHTML = `<div style="color:var(--rouge);font-size:.88rem;padding:10px">⚠️ ${echapper(e.message)}</div>`;
     return;
   }
 
@@ -1671,6 +1674,7 @@ function rendrePayPal() {
     const gLabel = grasseF === 0 ? "Non" : grasseF === 10 ? "10h–12h (+10€)" : "12h–14h (+15€)";
     const okConfirm = await envoyerConfirmationAvecRelance({
       action: "envoyerConfirmation",
+      apptId: apptRef.id,
       nomVoyageur: nom, emailVoyageur: email, telephone: tel,
       nbPersonnes: adultes + enfants, nbEnfants: enfants,
       apptNom: apptRef.nom, dateArrivee: formatAffichage(dateArrivee),

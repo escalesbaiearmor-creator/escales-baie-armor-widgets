@@ -598,7 +598,7 @@ function fmtFR(ymd) {
   return d ? d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" }) : (ymd || "—");
 }
 function echapper(s) {
-  return String(s || "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  return String(s || "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/'/g,"&#39;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
 function afficherLoader(v) {
   document.getElementById("loader").style.display = v ? "flex" : "none";
@@ -1274,8 +1274,8 @@ function construireInterfaceConfig() {
           <input type="text" id="stripePub-${i}" value="${echapper(a.stripePub || '')}">
         </div>
         <div class="form-groupe">
-          <label>Clé secrète Stripe (sk_...)</label>
-          <input type="password" id="stripeSecret-${i}" value="${echapper(a.stripeSecret || '')}">
+          <label>Clé secrète Stripe (sk_...) <span class="optionnel">${a.hasStripeSecret ? '✅ enregistrée côté serveur' : '⚠️ non définie'}</span></label>
+          <input type="password" id="stripeSecret-${i}" value="" autocomplete="new-password" placeholder="${a.hasStripeSecret ? '•••••••• (laisser vide pour conserver la clé actuelle)' : 'sk_live_...'}">
         </div>
       </div>
 
